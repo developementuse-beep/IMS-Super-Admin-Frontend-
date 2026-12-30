@@ -66,20 +66,67 @@ export function Modal({
     </dialog>
   );
 }
-export function Cards({ data }: { data: [string, string | number][] }) {
+export function Cards({
+  data,
+}: {
+  data: [string, string | number][];
+}) {
   return (
     <div className="stats">
-      {data.map(([name, num]) => (
-        <section className="stat box" key={name}>
-          <i>
-            <Users />
-          </i>
-          <div>
-            <small>{name}</small>
-            <strong>{num.toLocaleString("en-IN")}</strong>
-          </div>
-        </section>
-      ))}
+      {data.map(([name, num]) => {
+        const isRealtime = /\(Realtime\)$/i.test(name);
+
+        const label = name
+          .replace(/\s*\(Realtime\)$/i, "")
+          .trim();
+
+        return (
+          <section className="stat box" key={name}>
+            <i>
+              <Users />
+            </i>
+
+            <div>
+              <small>
+                {label}
+
+                {isRealtime && (
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "4px",
+                      marginLeft: "7px",
+                      color: "#16a34a",
+                      fontSize: "10px",
+                      fontWeight: 500,
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        display: "inline-block",
+                        width: "6px",
+                        height: "6px",
+                        borderRadius: "50%",
+                        backgroundColor: "#22c55e",
+                        flexShrink: 0,
+                      }}
+                    />
+
+                    Real Time
+                  </span>
+                )}
+              </small>
+
+              <strong>
+                {num.toLocaleString("en-IN")}
+              </strong>
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }

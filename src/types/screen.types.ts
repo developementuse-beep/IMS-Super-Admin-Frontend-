@@ -4,10 +4,9 @@ const n = z.number().finite();
 
 const text = z.string().nullish();
 
-const amount = z.union([
-  n,
-  z.string().regex(/^-?\d+(\.\d+)?$/),
-]).nullish();
+const amount = z
+  .union([n, z.string().regex(/^-?\d+(\.\d+)?$/)])
+  .nullish();
 
 const company = z.object({
   id: n,
@@ -24,7 +23,10 @@ const pagination = z.object({
   totalPages: n,
 });
 
-const scope = { company, store };
+const scope = {
+  company,
+  store,
+};
 
 const envelope = <T extends z.ZodType>(data: T) =>
   z.object({
@@ -32,7 +34,9 @@ const envelope = <T extends z.ZodType>(data: T) =>
     data,
   });
 
-// CHART RESPONSE
+// =====================================================
+// CHART SCHEMA
+// =====================================================
 
 export const chartSchema = z.object({
   inventoryManagement: z.object({
@@ -62,7 +66,9 @@ export const chartSchema = z.object({
 
 export type ChartData = z.infer<typeof chartSchema>;
 
-// COMPANY DASHBOARD
+// =====================================================
+// DASHBOARD SCHEMA — UPDATED
+// =====================================================
 
 export const dashboardSchema = envelope(
   chartSchema.extend({
@@ -70,8 +76,30 @@ export const dashboardSchema = envelope(
 
     summary: z.object({
       totalStores: n,
+
       activeStores: n,
+
+      // TOTAL COMPANY ITEMS — REALTIME
+
+      totalItems: n.optional(),
+
+      // TOTAL COMPANY QUANTITY — REALTIME
+
+      totalQuantity: n.nullish(),
+
+      // UNIT-WISE QUANTITY
+
+      totalQuantityByUom: z
+        .array(
+          z.object({
+            uom: z.string(),
+            quantity: n,
+          }),
+        )
+        .optional(),
+
       inventoryValue: amount,
+
       pendingRFQs: n,
     }),
 
@@ -97,7 +125,9 @@ export const dashboardSchema = envelope(
   }),
 );
 
-// STORE DETAILS OVERVIEW
+// =====================================================
+// STORE OVERVIEW SCHEMA
+// =====================================================
 
 export const overviewSchema = envelope(
   chartSchema.extend({
@@ -121,7 +151,9 @@ export const overviewSchema = envelope(
   }),
 );
 
-// INVENTORY
+// =====================================================
+// INVENTORY SCHEMA
+// =====================================================
 
 export const inventorySchema = envelope(
   z.object({
@@ -144,19 +176,29 @@ export const inventorySchema = envelope(
         id: z.union([z.string(), n]),
 
         itemName: text,
+
         itemCode: text,
+
+        // BATCH ID
+
+        batchId: text,
+
         category: text,
 
         quantity: n,
+
         uom: text,
 
         hsnCode: text,
+
         grnNumber: text,
 
         pricePerPiece: amount,
+
         costing: amount,
 
         aging: n.nullish(),
+
         stockStatus: text,
       }),
     ),
@@ -165,20 +207,23 @@ export const inventorySchema = envelope(
   }),
 );
 
-// AVAILABLE ACTIONS
+// =====================================================
+// RECORD ACTIONS
+// =====================================================
 
 const actions = z.object({
   canApprove: z.boolean().optional(),
+
   canReject: z.boolean().optional(),
 
   canViewInvoice: z.boolean().optional(),
+
   canDownload: z.boolean().optional(),
 
   canConvertToPurchase: z.boolean().optional(),
+
   canViewPurchase: z.boolean().optional(),
 });
-
-// COMMON RFQ AND GRN FIELDS
 
 const order = z.object({
   id: z.string().uuid(),
@@ -187,17 +232,22 @@ const order = z.object({
 
   items: n,
 
+  totalQuantity: n.nullish(),
+
   totalQuantityDisplay: z.string(),
 
   supplierName: text,
 
   status: z.string(),
+
   approvalStatus: z.string(),
 
   actions,
 });
 
-// RFQ SCREEN
+// =====================================================
+// RFQ SCHEMA
+// =====================================================
 
 export const rfqSchema = envelope(
   z.object({
@@ -220,7 +270,9 @@ export const rfqSchema = envelope(
   }),
 );
 
-// GRN SCREEN
+// =====================================================
+// GRN SCHEMA
+// =====================================================
 
 export const grnSchema = envelope(
   z.object({
@@ -236,13 +288,16 @@ export const grnSchema = envelope(
     grns: z.array(
       order.extend({
         grnNumber: z.string(),
+
         rfqNumber: text,
 
         invoiceNumber: text,
 
-        invoiceFile: z.object({
-          fileName: text,
-        }).nullish(),
+        invoiceFile: z
+          .object({
+            fileName: text,
+          })
+          .nullish(),
 
         purchaseStatus: text,
       }),
@@ -252,12 +307,15 @@ export const grnSchema = envelope(
   }),
 );
 
-// PURCHASE INVOICE SUMMARY
+// =====================================================
+// PURCHASE INVOICE
+// =====================================================
 
 const invoice = z.object({
   invoiceId: z.string().uuid(),
 
   invoiceNumber: z.string(),
+
   invoiceDate: text,
 
   purchaseValue: amount,
@@ -265,7 +323,9 @@ const invoice = z.object({
   isLatest: z.boolean(),
 });
 
-// PURCHASE SCREEN
+// =====================================================
+// PURCHASE SCHEMA
+// =====================================================
 
 export const purchaseSchema = envelope(
   z.object({
@@ -273,17 +333,22 @@ export const purchaseSchema = envelope(
 
     summary: z.object({
       totalSuppliers: n,
+
       totalInvoices: n,
+
       totalPurchaseValue: amount,
+
       purchaseReturns: n.nullish(),
     }),
 
     suppliers: z.array(
       z.object({
         supplierCode: z.string(),
+
         supplierName: z.string(),
 
         totalInvoices: n,
+
         totalPurchaseValue: amount,
 
         recentInvoiceDate: text,
@@ -298,31 +363,40 @@ export const purchaseSchema = envelope(
   }),
 );
 
-// SINGLE PURCHASE INVOICE DETAILS
+// =====================================================
+// INVOICE DETAILS SCHEMA
+// =====================================================
 
 export const invoiceSchema = envelope(
   z.object({
     invoiceNumber: z.string(),
+
     invoiceDate: text,
 
     supplierName: text,
+
     supplierCode: text,
 
     rfqNumbers: z.array(z.string()),
 
     totalPurchaseValue: amount,
+
     totalTaxableAmount: amount,
+
     totalGstAmount: amount,
 
     items: z.array(
       z.object({
         category: text,
+
         itemName: text,
+
         productCode: text,
 
         hsnCode: text,
 
         quantity: amount,
+
         uom: text,
 
         value: amount,
@@ -332,17 +406,22 @@ export const invoiceSchema = envelope(
     grns: z.array(
       z.object({
         id: z.string().uuid(),
+
         grnNumber: text,
 
-        invoiceFile: z.object({
-          fileName: text,
-        }).nullish(),
+        invoiceFile: z
+          .object({
+            fileName: text,
+          })
+          .nullish(),
       }),
     ),
   }),
 );
 
-// SINGLE RFQ / GRN DETAILS
+// =====================================================
+// SINGLE RECORD SCHEMA
+// =====================================================
 
 export const recordSchema = envelope(
   z.record(z.string(), z.unknown()),

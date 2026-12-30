@@ -52,9 +52,9 @@ import {
   type Store,
 } from "@/types/store.types";
 
-// ==========================================
+// =====================================================
 // COMMON HELPERS
-// ==========================================
+// =====================================================
 
 const display = (value: unknown): string =>
   value == null || value === ""
@@ -97,9 +97,9 @@ const wrongScope = (
 
 type Move = (path: string) => void;
 
-// ==========================================
+// =====================================================
 // SELECT COMPONENT
-// ==========================================
+// =====================================================
 
 function Select({
   label,
@@ -131,9 +131,9 @@ function Select({
   );
 }
 
-// ==========================================
+// =====================================================
 // PAGINATION
-// ==========================================
+// =====================================================
 
 function Pages({
   page,
@@ -146,7 +146,6 @@ function Pages({
 }) {
   return (
     <div className="between">
-
       <button
         className="btn2"
         disabled={page <= 1}
@@ -166,15 +165,13 @@ function Pages({
       >
         Next
       </button>
-
     </div>
   );
 }
 
-// ==========================================
-// SHARED ACTION COMPONENT
-// EXPORTED FOR APPROVALS SCREEN
-// ==========================================
+// =====================================================
+// ACTION BUTTON
+// =====================================================
 
 export function Action({
   label,
@@ -185,20 +182,15 @@ export function Action({
 }) {
   const lock = useRef(false);
 
-  const [busy, setBusy] =
-    useState(false);
-
-  const [error, setError] =
-    useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   return (
     <div>
-
       <button
         className="btn2"
         disabled={busy}
         onClick={async () => {
-
           if (lock.current) return;
 
           lock.current = true;
@@ -207,22 +199,16 @@ export function Action({
           setError("");
 
           try {
-
             await run();
-
           } catch (e) {
-
             setError(
               e instanceof Error
                 ? e.message
                 : "Request failed.",
             );
-
           } finally {
-
             lock.current = false;
             setBusy(false);
-
           }
         }}
       >
@@ -230,26 +216,22 @@ export function Action({
       </button>
 
       {error && (
-        <small role="alert">
-          {error}
-        </small>
+        <small role="alert">{error}</small>
       )}
-
     </div>
   );
 }
 
-// ==========================================
-// INVENTORY CHARTS
-// ==========================================
+// =====================================================
+// DASHBOARD CHARTS
+// =====================================================
 
 function Charts({
   data,
 }: {
   data: ChartData;
 }) {
-  const rows =
-    data.inventoryManagement.data;
+  const rows = data.inventoryManagement.data;
 
   const max = Math.max(
     4,
@@ -264,8 +246,7 @@ function Charts({
     ) * 4,
   );
 
-  const status =
-    data.stockStatus.data;
+  const status = data.stockStatus.data;
 
   const counts = [
     "In Stock",
@@ -273,9 +254,7 @@ function Charts({
     "Out of Stock",
   ].map(
     (label) =>
-      status.find(
-        (s) => s.label === label,
-      )?.count ?? 0,
+      status.find((s) => s.label === label)?.count ?? 0,
   );
 
   const total = counts.reduce(
@@ -288,43 +267,30 @@ function Charts({
 
   return (
     <div className="charts">
-
-      {/* INVENTORY MANAGEMENT BAR CHART */}
-
       <section className="box">
-
         <h2>Inventory management</h2>
 
         <div className="between legend">
-
           <small>
-            Unit:{" "}
-            {display(
-              data.inventoryManagement.uom,
-            )}
+            Unit: {display(data.inventoryManagement.uom)}
           </small>
 
           <span>
             <em /> Stock In
             <em /> Stock Out
           </span>
-
         </div>
 
         <div className="chart">
-
           <div className="scale">
-
             {[4, 3, 2, 1, 0].map((n) => (
               <span key={n}>
                 {(max * n) / 4}
               </span>
             ))}
-
           </div>
 
           {rows.map((r, i) => (
-
             <div
               key={i}
               title={
@@ -336,43 +302,30 @@ function Charts({
                 " out"
               }
             >
-
               <b
                 style={{
                   height:
-                    (r.stockIn / max) * 100 +
-                    "%",
+                    (r.stockIn / max) * 100 + "%",
                 }}
               />
 
               <b
                 style={{
                   height:
-                    (r.stockOut / max) * 100 +
-                    "%",
+                    (r.stockOut / max) * 100 + "%",
                 }}
               />
 
-              <small>
-                {r.label}
-              </small>
-
+              <small>{r.label}</small>
             </div>
-
           ))}
-
         </div>
-
       </section>
 
-      {/* STOCK STATUS DONUT CHART */}
-
       <section className="box">
-
         <h2>Stock Status</h2>
 
         <div className="donuts">
-
           <div
             className="donut"
             style={{
@@ -380,23 +333,15 @@ function Charts({
                 ? "conic-gradient(var(--accent) " +
                   percent(counts[0]) +
                   "%,#ff9128 0 " +
-                  percent(
-                    counts[0] + counts[1],
-                  ) +
+                  percent(counts[0] + counts[1]) +
                   "%,#ff4046 0)"
                 : "var(--line)",
             }}
           />
 
           <div>
-
             {counts.map((n, i) => (
-
-              <div
-                className="keyLine"
-                key={i}
-              >
-
+              <div className="keyLine" key={i}>
                 <em
                   style={{
                     background: [
@@ -407,35 +352,31 @@ function Charts({
                   }}
                 />
 
-                {[
-                  "In Stock",
-                  "Low Stock",
-                  "Out of Stock",
-                ][i]}
+                {
+                  [
+                    "In Stock",
+                    "Low Stock",
+                    "Out of Stock",
+                  ][i]
+                }
 
                 <span>{n}</span>
 
                 <small>
                   {percent(n).toFixed(1)}%
                 </small>
-
               </div>
-
             ))}
-
           </div>
-
         </div>
-
       </section>
-
     </div>
   );
 }
 
-// ==========================================
+// =====================================================
 // CHART FILTERS
-// ==========================================
+// =====================================================
 
 function ChartTools({
   period,
@@ -452,7 +393,6 @@ function ChartTools({
 }) {
   return (
     <div className="row">
-
       <Select
         label="Period"
         value={period}
@@ -474,14 +414,13 @@ function ChartTools({
         ]}
         change={changeUom}
       />
-
     </div>
   );
 }
 
-// ==========================================
-// COMPANY DASHBOARD
-// ==========================================
+// =====================================================
+// COMPANY DASHBOARD — UPDATED REALTIME CARDS
+// =====================================================
 
 export function LiveDashboard({
   companyId,
@@ -490,17 +429,12 @@ export function LiveDashboard({
   companyId: number;
   move: Move;
 }) {
-  const [period, setPeriod] =
-    useState("weekly");
-
-  const [uom, setUom] =
-    useState("");
+  const [period, setPeriod] = useState("weekly");
+  const [uom, setUom] = useState("");
 
   return (
     <>
-
       <div className="between">
-
         <h1>Dashboard</h1>
 
         <button
@@ -511,7 +445,6 @@ export function LiveDashboard({
         >
           Add Store
         </button>
-
       </div>
 
       <Data
@@ -521,46 +454,100 @@ export function LiveDashboard({
           uom,
         )}
         schema={dashboardSchema}
+        refreshMs={30000}
       >
-
         {({ data }) =>
           data.company.id !== companyId ? (
-
             wrongScope
-
           ) : (
-
             <>
+              {/* DASHBOARD SUMMARY CARDS */}
 
-              <Cards
-                data={[
-                  [
-                    "Total Stores",
-                    data.summary.totalStores,
-                  ],
-                  [
-                    "Inventory Value",
-                    rupees(
-                      data.summary.inventoryValue,
-                    ),
-                  ],
-                  [
-                    "Pending RFQs",
-                    data.summary.pendingRFQs,
-                  ],
-                  [
-                    "Pending SOs",
-                    "—",
-                  ],
-                ]}
-              />
+              <div className="dashboard-summary">
+                <Cards
+                  data={[
+                    [
+                      "Total Stores",
+                      data.summary.totalStores,
+                    ],
+
+                    [
+                      "Total No. of Items (Realtime)",
+                      data.summary.totalItems ?? "—",
+                    ],
+
+                    [
+                      "Total Quantity (Realtime)",
+
+                      data.summary.totalQuantityByUom
+                        ? data.summary.totalQuantityByUom.length
+                          ? data.summary.totalQuantityByUom
+                              .map(
+                                (item) =>
+                                  item.quantity.toLocaleString(
+                                    "en-IN",
+                                    {
+                                      maximumFractionDigits: 3,
+                                    },
+                                  ) +
+                                  " " +
+                                  item.uom,
+                              )
+                              .join(" / ")
+                          : "0"
+                        : data.summary.totalQuantity ?? "—",
+                    ],
+
+                    [
+                      "Inventory Value",
+                      rupees(
+                        data.summary.inventoryValue,
+                      ),
+                    ],
+
+                    [
+                      "Pending RFQs",
+                      data.summary.pendingRFQs,
+                    ],
+
+                    ["Pending SOs", "—"],
+                  ]}
+                />
+
+                {/* REALTIME INDICATOR */}
+
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "flex-end",
+                    gap: "6px",
+                    marginTop: "10px",
+                    fontSize: "11px",
+                    color: "var(--muted)",
+                  }}
+                >
+                  <span
+                    style={{
+                      width: "7px",
+                      height: "7px",
+                      borderRadius: "50%",
+                      backgroundColor: "#22c55e",
+                      display: "inline-block",
+                    }}
+                  />
+
+                  Realtime · Auto-refresh every 30 seconds
+                </div>
+              </div>
+
+              {/* DASHBOARD CHART FILTERS */}
 
               <ChartTools
                 period={period}
                 uom={uom}
                 units={
-                  data.inventoryManagement
-                    .availableUoms
+                  data.inventoryManagement.availableUoms
                 }
                 changePeriod={setPeriod}
                 changeUom={setUom}
@@ -569,13 +556,10 @@ export function LiveDashboard({
               <Charts data={data} />
 
               <div className="dashboardBottom">
-
                 <section className="box storeTable">
-
                   <h2>Store Overview</h2>
 
                   <GridTable
-
                     headers={[
                       "Store Name",
                       "Stock Qty",
@@ -585,10 +569,8 @@ export function LiveDashboard({
                       "Stock Out",
                       "Action",
                     ]}
-
                     rows={data.storeOverview.map(
                       (s) => [
-
                         s.storeName,
 
                         s.stockQty,
@@ -607,35 +589,26 @@ export function LiveDashboard({
                           onClick={() =>
                             move(
                               companyId +
-                              "/store/" +
-                              s.branchId +
-                              "/overview",
+                                "/store/" +
+                                s.branchId +
+                                "/overview",
                             )
                           }
                         >
                           View
                         </button>,
-
                       ],
                     )}
-
                   />
-
                 </section>
 
-                {/* RECENT ACTIVITIES */}
-
                 <section className="box activity">
-
                   <h2>Recent Activities</h2>
 
                   {data.recentActivities.length ? (
-
                     data.recentActivities.map(
                       (a, i) => (
-
                         <div key={i}>
-
                           <strong>
                             {a.title}
                           </strong>
@@ -645,36 +618,25 @@ export function LiveDashboard({
                             {" · "}
                             {dateLabel(a.createdAt)}
                           </small>
-
                         </div>
-
                       ),
                     )
-
                   ) : (
-
                     <p>No recent activities</p>
-
                   )}
-
                 </section>
-
               </div>
-
             </>
-
           )
         }
-
       </Data>
-
     </>
   );
 }
 
-// ==========================================
-// COMPANY-WISE STORE OVERVIEW
-// ==========================================
+// =====================================================
+// STORE OVERVIEW
+// =====================================================
 
 export function LiveStores({
   companyId,
@@ -685,53 +647,42 @@ export function LiveStores({
   query: string;
   move: Move;
 }) {
-  const [basic, setBasic] =
-    useState(false);
+  const [basic, setBasic] = useState(false);
 
-  const [local, setLocal] =
-    useState({
-      query,
-      page: 1,
-    });
+  const [local, setLocal] = useState({
+    query,
+    page: 1,
+  });
 
   const page =
-    local.query === query
-      ? local.page
-      : 1;
+    local.query === query ? local.page : 1;
 
   const view = (branchId: number) => (
-
     <button
       className="link"
       key={branchId}
       onClick={() =>
         move(
           companyId +
-          "/store/" +
-          branchId +
-          "/overview",
+            "/store/" +
+            branchId +
+            "/overview",
         )
       }
     >
       View
     </button>
-
   );
 
   return (
     <>
-
       <div className="between">
-
         <h1>Store Overview</h1>
 
         <div className="row">
-
           <button
             className="btn2"
-            onClick={() =>
-              setBasic(!basic)
-            }
+            onClick={() => setBasic(!basic)}
           >
             {basic
               ? "Show metrics"
@@ -746,45 +697,33 @@ export function LiveStores({
           >
             Add Store
           </button>
-
         </div>
-
       </div>
 
       {basic ? (
-
         <Data
           path={storePath(companyId)}
           schema={storeListSchema}
         >
-
           {({ stores }) => {
-
             const list = stores.filter(
               (s) => s.company_id === companyId,
             );
 
             return (
-
               <>
-
                 <Cards
                   data={[
-                    [
-                      "Total Stores",
-                      list.length,
-                    ],
+                    ["Total Stores", list.length],
+
                     [
                       "Active Stores",
                       list.filter(
-                        (s) =>
-                          s.status === "ACTIVE",
+                        (s) => s.status === "ACTIVE",
                       ).length,
                     ],
-                    [
-                      "Total Employees",
-                      "—",
-                    ],
+
+                    ["Total Employees", "—"],
                   ]}
                 />
 
@@ -794,7 +733,6 @@ export function LiveStores({
                 </p>
 
                 <GridTable
-
                   headers={[
                     "Store Name",
                     "Store Code",
@@ -802,74 +740,50 @@ export function LiveStores({
                     "Status",
                     "Action",
                   ]}
-
                   rows={list
-
                     .filter((s) =>
                       (s.name + " " + s.code)
                         .toLowerCase()
-                        .includes(
-                          query.toLowerCase(),
-                        ),
+                        .includes(query.toLowerCase()),
                     )
-
                     .map((s) => [
-
                       s.name,
-
                       s.code,
-
                       display(s.location),
-
                       s.status,
-
                       view(s.id),
-
                     ])}
-
                 />
-
               </>
-
             );
-
           }}
-
         </Data>
-
       ) : (
-
         <Data
-
           path={storeOverviewPath(
             companyId,
             page,
             query,
           )}
-
           schema={storeOverviewSchema}
-
         >
-
           {({ data }) =>
             data.companyId !== companyId ? (
-
               wrongScope
-
             ) : (
-
               <>
-
                 <Cards
                   data={[
                     [
                       "Total Stores",
                       data.summary.totalStores,
                     ],
+
                     [
                       "Active Stores",
                       data.summary.activeStores,
                     ],
+
                     [
                       "Total Employees",
                       data.summary.totalEmployees,
@@ -882,7 +796,6 @@ export function LiveStores({
                 </small>
 
                 <GridTable
-
                   headers={[
                     "Store Name",
                     "Stock Items",
@@ -892,9 +805,7 @@ export function LiveStores({
                     "Stock OUT",
                     "Action",
                   ]}
-
                   rows={data.stores.map((s) => [
-
                     s.storeName,
 
                     s.stockItems,
@@ -908,9 +819,7 @@ export function LiveStores({
                     s.stockOut,
 
                     view(s.branchId),
-
                   ])}
-
                 />
 
                 <Pages
@@ -925,23 +834,18 @@ export function LiveStores({
                     })
                   }
                 />
-
               </>
-
             )
           }
-
         </Data>
-
       )}
-
     </>
   );
 }
 
-// ==========================================
+// =====================================================
 // SINGLE STORE OVERVIEW
-// ==========================================
+// =====================================================
 
 function Overview({
   companyId,
@@ -950,16 +854,11 @@ function Overview({
   companyId: number;
   branchId: number;
 }) {
-  const [period, setPeriod] =
-    useState("weekly");
-
-  const [uom, setUom] =
-    useState("");
+  const [period, setPeriod] = useState("weekly");
+  const [uom, setUom] = useState("");
 
   return (
-
     <Data
-
       path={tabPath(
         companyId,
         branchId,
@@ -969,24 +868,13 @@ function Overview({
           uom,
         },
       )}
-
       schema={overviewSchema}
-
     >
-
       {({ data }) =>
-        !matches(
-          data,
-          companyId,
-          branchId,
-        ) ? (
-
+        !matches(data, companyId, branchId) ? (
           wrongScope
-
         ) : (
-
           <>
-
             <Cards
               data={[
                 [
@@ -999,23 +887,21 @@ function Overview({
             />
 
             <div className="charts">
-
               <section className="box storeTable">
-
                 <h2>Purchase Overview</h2>
 
                 <Cards
                   data={[
                     [
                       "Pending RFQs",
-                      data.purchaseOverview
-                        .pendingRFQs,
+                      data.purchaseOverview.pendingRFQs,
                     ],
+
                     [
                       "Received Orders",
-                      data.purchaseOverview
-                        .receivedOrders,
+                      data.purchaseOverview.receivedOrders,
                     ],
+
                     [
                       "Purchase Returns",
                       data.purchaseOverview
@@ -1023,85 +909,61 @@ function Overview({
                     ],
                   ]}
                 />
-
               </section>
 
               <section className="box storeTable">
-
                 <h2>Sales Overview</h2>
 
                 <Cards
                   data={[
                     [
                       "Pending SOs",
-                      data.salesOverview
-                        .pendingSOs ?? "—",
+                      data.salesOverview.pendingSOs ??
+                        "—",
                     ],
+
                     [
                       "Completed Orders",
-                      data.salesOverview
-                        .completedOrders,
+                      data.salesOverview.completedOrders,
                     ],
+
                     [
                       "Sales Returns",
-                      data.salesOverview
-                        .salesReturns ?? "—",
+                      data.salesOverview.salesReturns ??
+                        "—",
                     ],
                   ]}
                 />
-
               </section>
-
             </div>
 
             <ChartTools
-
               period={period}
-
               uom={uom}
-
               units={
-                data.inventoryManagement
-                  .availableUoms
+                data.inventoryManagement.availableUoms
               }
-
               changePeriod={setPeriod}
-
               changeUom={setUom}
-
             />
 
             <Charts data={data} />
-
           </>
-
         )
       }
-
     </Data>
-
   );
 }
 
-// ==========================================
-// APPROVAL DECISION TYPE
-// ==========================================
+// =====================================================
+// APPROVAL AND PURCHASE CONVERSION
+// =====================================================
 
 type Decision = {
   kind: "rfq" | "grn";
-
   id: string;
-
-  action:
-    | "approve"
-    | "reject"
-    | "convert";
+  action: "approve" | "reject" | "convert";
 };
-
-// ==========================================
-// SHARED APPROVAL MODAL
-// EXPORTED FOR NEW APPROVALS SCREEN
-// ==========================================
 
 export function DecisionModal({
   decision,
@@ -1112,18 +974,13 @@ export function DecisionModal({
   close: () => void;
   done: () => void;
 }) {
-  const [busy, setBusy] =
-    useState(false);
-
-  const [error, setError] =
-    useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   const lock = useRef(false);
 
   return (
-
     <Modal
-
       title={
         decision.action === "convert"
           ? "Convert to Purchase"
@@ -1131,66 +988,44 @@ export function DecisionModal({
             " " +
             decision.kind.toUpperCase()
       }
-
       close={() => {
-
         if (!lock.current) {
           close();
         }
-
       }}
-
     >
-
       <form
-
         onSubmit={async (e) => {
-
           e.preventDefault();
 
           if (lock.current) return;
 
-          const f = new FormData(
-            e.currentTarget,
-          );
+          const f = new FormData(e.currentTarget);
 
           lock.current = true;
 
           setBusy(true);
-
           setError("");
 
           try {
-
             const result =
               decision.action === "convert"
-
                 ? await convertPurchase(
-
                     decision.id,
-
                     String(
                       f.get("invoiceDate") || "",
                     ),
-
                     String(
                       f.get("supplierCode") || "",
                     ),
-
                   )
-
                 : await review(
-
                     decision.kind,
-
                     decision.id,
-
                     decision.action,
-
                     String(
                       f.get("reason") || "",
                     ).trim(),
-
                   );
 
             if (
@@ -1199,43 +1034,26 @@ export function DecisionModal({
               !("success" in result) ||
               result.success !== true
             ) {
-
               throw new Error(
                 "Unexpected response. Refresh before retrying.",
               );
-
             }
 
             done();
-
           } catch (e) {
-
             setError(
-
               e instanceof Error
-
                 ? e.message
-
                 : "Operation failed.",
-
             );
-
           } finally {
-
             lock.current = false;
-
             setBusy(false);
-
           }
-
         }}
-
       >
-
         {decision.action === "reject" ? (
-
           <label>
-
             Rejection Reason
 
             <input
@@ -1243,118 +1061,70 @@ export function DecisionModal({
               required
               maxLength={1000}
             />
-
           </label>
-
         ) : decision.action === "convert" ? (
-
           <>
-
             <label>
-
               Invoice Date
 
               <input
-
                 type="date"
-
                 name="invoiceDate"
-
                 required
-
                 max={new Date().toLocaleDateString(
                   "sv-SE",
                   {
                     timeZone: "Asia/Kolkata",
                   },
                 )}
-
               />
-
             </label>
 
             <label>
-
-              Supplier Code
-              (required if no GSTIN)
+              Supplier Code (required if no GSTIN)
 
               <input
-
                 name="supplierCode"
-
                 placeholder="VND-001"
-
               />
-
             </label>
-
           </>
-
         ) : (
-
           <p>
-
             Confirm approval of this{" "}
-
             {decision.kind.toUpperCase()}?
-
           </p>
-
         )}
 
         {error && (
-
-          <p role="alert">
-            {error}
-          </p>
-
+          <p role="alert">{error}</p>
         )}
 
         <footer>
-
           <button
-
             type="button"
-
             className="btn2"
-
             disabled={busy}
-
             onClick={close}
-
           >
-
             Cancel
-
           </button>
 
           <button
-
             className="primary"
-
             disabled={busy}
-
           >
-
-            {busy
-              ? "Saving…"
-              : "Confirm"}
-
+            {busy ? "Saving…" : "Confirm"}
           </button>
-
         </footer>
-
       </form>
-
     </Modal>
-
   );
 }
 
-// ==========================================
-// SHARED RFQ / GRN DETAILS MODAL
-// EXPORTED FOR NEW APPROVALS SCREEN
-// ==========================================
+// =====================================================
+// RFQ / GRN DETAILS MODAL
+// =====================================================
 
 export function RecordModal({
   kind,
@@ -1366,85 +1136,42 @@ export function RecordModal({
   close: () => void;
 }) {
   return (
-
     <Modal
-
-      title={
-        kind.toUpperCase() + " Details"
-      }
-
+      title={kind.toUpperCase() + " Details"}
       close={close}
-
     >
-
       <Data
-
-        path={recordPath(
-          kind,
-          recordId,
-        )}
-
+        path={recordPath(kind, recordId)}
         schema={recordSchema}
-
       >
-
         {({ data }) => {
-
           const info =
-
             data.rfqDetails &&
             typeof data.rfqDetails === "object"
-
-              ? (
-                  data.rfqDetails as Record<
-                    string,
-                    unknown
-                  >
-                )
-
+              ? (data.rfqDetails as Record<
+                  string,
+                  unknown
+                >)
               : data;
 
           const items = Array.isArray(data.items)
-
             ? data.items.filter(
-
-                (
-                  x,
-                ): x is Record<
-                  string,
-                  unknown
-                > =>
-
+                (x): x is Record<string, unknown> =>
                   !!x &&
-
                   typeof x === "object" &&
-
                   !Array.isArray(x),
-
               )
-
             : [];
 
           return (
-
             <>
-
-              {/* RECORD INFORMATION */}
-
               <GridTable
-
-                headers={[
-                  "Field",
-                  "Value",
-                ]}
-
+                headers={["Field", "Value"]}
                 rows={[
-
                   [
                     "Number",
                     display(
-                      data.grnNumber ??
-                      data.rfqNumber,
+                      data.grnNumber ?? data.rfqNumber,
                     ),
                   ],
 
@@ -1477,15 +1204,10 @@ export function RecordModal({
                     "Remarks",
                     display(info.remarks),
                   ],
-
                 ]}
-
               />
 
-              {/* RECORD ITEMS */}
-
               <GridTable
-
                 headers={[
                   "Item",
                   "Code",
@@ -1494,12 +1216,10 @@ export function RecordModal({
                   "Unit Price",
                   "Value",
                 ]}
-
                 rows={items.map((i) => [
-
                   display(
                     i.productName ??
-                    i.materialDescription,
+                      i.materialDescription,
                   ),
 
                   display(i.itemCode),
@@ -1511,27 +1231,19 @@ export function RecordModal({
                   display(i.unitPrice),
 
                   display(i.totalAmount),
-
                 ])}
-
               />
-
             </>
-
           );
-
         }}
-
       </Data>
-
     </Modal>
-
   );
 }
 
-// ==========================================
-// STORE TAB ROUTING
-// ==========================================
+// =====================================================
+// STORE TAB MANAGEMENT
+// =====================================================
 
 type Tab =
   | "inventory"
@@ -1548,38 +1260,25 @@ export function LiveStoreTab({
   branchId: number;
   tab: string;
 }) {
-
   if (tab === "overview") {
-
     return (
-
       <Overview
-
         companyId={companyId}
-
         branchId={branchId}
-
       />
-
     );
-
   }
 
   if (
-
     [
       "inventory",
       "rfq",
       "grn",
       "purchase",
     ].includes(tab)
-
   ) {
-
     return (
-
       <Records
-
         key={
           companyId +
           "/" +
@@ -1587,37 +1286,23 @@ export function LiveStoreTab({
           "/" +
           tab
         }
-
         companyId={companyId}
-
         branchId={branchId}
-
         tab={tab as Tab}
-
       />
-
     );
-
   }
 
   return (
-
     <section className="box storeTable">
-
-      <p>
-        Live {tab} API is not available yet.
-      </p>
-
+      <p>Live {tab} API is not available yet.</p>
     </section>
-
   );
-
 }
 
-// ==========================================
-// STORE RECORDS
-// INVENTORY / RFQ / GRN / PURCHASE
-// ==========================================
+// =====================================================
+// INVENTORY / RFQ / GRN / PURCHASE RECORDS
+// =====================================================
 
 function Records({
   companyId,
@@ -1628,18 +1313,11 @@ function Records({
   branchId: number;
   tab: Tab;
 }) {
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
 
-  const [search, setSearch] =
-    useState("");
-
-  const [page, setPage] =
-    useState(1);
-
-  const [fromDate, setFrom] =
-    useState("");
-
-  const [toDate, setTo] =
-    useState("");
+  const [fromDate, setFrom] = useState("");
+  const [toDate, setTo] = useState("");
 
   const [approvalStatus, setApproval] =
     useState("");
@@ -1653,8 +1331,7 @@ function Records({
   const [category, setCategory] =
     useState("");
 
-  const [uom, setUom] =
-    useState("");
+  const [uom, setUom] = useState("");
 
   const [supplierCode, setSupplier] =
     useState("");
@@ -1662,11 +1339,10 @@ function Records({
   const [invoicePage, setInvoicePage] =
     useState(1);
 
-  const [record, setRecord] =
-    useState<{
-      kind: "rfq" | "grn";
-      id: string;
-    } | null>(null);
+  const [record, setRecord] = useState<{
+    kind: "rfq" | "grn";
+    id: string;
+  } | null>(null);
 
   const [decision, setDecision] =
     useState<Decision | null>(null);
@@ -1680,44 +1356,25 @@ function Records({
   const [chosenInvoice, setChosenInvoice] =
     useState("");
 
-  const [version, setVersion] =
-    useState(0);
+  const [version, setVersion] = useState(0);
 
-  const [notice, setNotice] =
-    useState("");
+  const [notice, setNotice] = useState("");
 
   const filters = {
-
     search,
-
     fromDate,
-
     toDate,
-
   };
-
-  // ========================================
-  // FILTER CHANGE
-  // ========================================
 
   const change =
     (fn: (v: string) => void) =>
     (v: string) => {
-
       fn(v);
-
       setPage(1);
-
       setInvoicePage(1);
-
     };
 
-  // ========================================
-  // REFRESH AFTER APPROVAL OR CONVERSION
-  // ========================================
-
   const done = () => {
-
     setDecision(null);
 
     setNotice(
@@ -1725,183 +1382,117 @@ function Records({
     );
 
     setVersion((v) => v + 1);
-
   };
 
   const pages = (n: number) => (
-
     <Pages
-
       page={page}
-
       totalPages={n}
-
       change={setPage}
-
     />
-
   );
 
-  // ========================================
-  // COMMON SEARCH AND DATE FILTERS
-  // ========================================
+  // ===================================================
+  // COMMON FILTERS
+  // ===================================================
 
   const controls = (
-
     <div className="row">
-
       <SearchBox
-
         value={search}
-
         set={change(setSearch)}
-
         placeholder="Search records"
-
       />
 
       <label>
-
         From
 
         <input
-
           type="date"
-
           value={fromDate}
-
           max={toDate || undefined}
-
           onChange={(e) =>
-            change(setFrom)(
-              e.target.value,
-            )
+            change(setFrom)(e.target.value)
           }
-
         />
-
       </label>
 
       <label>
-
         To
 
         <input
-
           type="date"
-
           value={toDate}
-
           min={fromDate || undefined}
-
           onChange={(e) =>
-            change(setTo)(
-              e.target.value,
-            )
+            change(setTo)(e.target.value)
           }
-
         />
-
       </label>
 
       {(tab === "rfq" || tab === "grn") && (
-
         <Select
-
           label="Approval"
-
           value={approvalStatus}
-
           values={[
             ["", "All"],
             ["pending", "Pending"],
             ["approved", "Approved"],
             ["rejected", "Rejected"],
           ]}
-
           change={change(setApproval)}
-
         />
-
       )}
-
     </div>
-
   );
 
   let content: ReactNode;
 
-  // ========================================
-  // INVENTORY SCREEN
-  // ========================================
+  // ===================================================
+  // INVENTORY TAB WITH BATCH ID
+  // ===================================================
 
   if (tab === "inventory") {
-
     content = (
-
       <Data
-
         path={tabPath(
-
           companyId,
-
           branchId,
-
           "inventory",
-
           {
-
             ...filters,
-
             page,
-
             limit: 10,
-
             view,
-
             stockStatus,
-
             category,
-
             uom,
-
           },
-
         )}
-
         schema={inventorySchema}
-
       >
-
         {({ data }) =>
-          !matches(
-            data,
-            companyId,
-            branchId,
-          ) ? (
-
+          !matches(data, companyId, branchId) ? (
             wrongScope
-
           ) : (
-
             <>
-
               <Cards
                 data={[
                   [
                     "Total SKUs (Categories)",
                     data.summary.totalSkus,
                   ],
+
                   [
                     "Total Stocks",
-                    rupees(
-                      data.summary.totalStocks,
-                    ),
+                    rupees(data.summary.totalStocks),
                   ],
+
                   [
                     "Low Stock",
                     data.summary.lowStock,
                   ],
+
                   [
                     "Out of Stock",
                     data.summary.outOfStock,
@@ -1909,69 +1500,38 @@ function Records({
                 ]}
               />
 
-              {/* INVENTORY FILTERS */}
-
               <div className="row">
-
                 <Select
-
                   label="Category"
-
                   value={category}
-
                   values={[
-
                     ["", "All"],
-
-                    ...data.filters
-                      .availableCategories
-                      .map(
-                        (c) =>
-                          [c, c] as [
-                            string,
-                            string,
-                          ],
-                      ),
-
+                    ...data.filters.availableCategories.map(
+                      (c) =>
+                        [c, c] as [string, string],
+                    ),
                   ]}
-
                   change={change(setCategory)}
-
                 />
 
                 <Select
-
                   label="UOM"
-
                   value={uom}
-
                   values={[
-
                     ["", "All"],
-
-                    ...data.filters.availableUoms
-                      .map(
-                        (u) =>
-                          [u, u] as [
-                            string,
-                            string,
-                          ],
-                      ),
-
+                    ...data.filters.availableUoms.map(
+                      (u) =>
+                        [u, u] as [string, string],
+                    ),
                   ]}
-
                   change={change(setUom)}
-
                 />
-
               </div>
 
-              {/* INVENTORY TABLE */}
-
               <GridTable
-
                 headers={[
                   "Item Name",
+                  "Batch ID",
                   "Category",
                   "Quantity",
                   "HSN",
@@ -1979,16 +1539,14 @@ function Records({
                   "Costing",
                   "Aging",
                 ]}
-
                 rows={data.items.map((i) => [
-
                   display(i.itemName),
+
+                  display(i.batchId),
 
                   display(i.category),
 
-                  i.quantity +
-                  " " +
-                  (i.uom || ""),
+                  i.quantity + " " + (i.uom || ""),
 
                   display(i.hsnCode),
 
@@ -1997,85 +1555,55 @@ function Records({
                   rupees(i.costing),
 
                   display(i.aging),
-
                 ])}
-
               />
 
-              {pages(
-                data.pagination.totalPages,
-              )}
-
+              {pages(data.pagination.totalPages)}
             </>
-
           )
         }
-
       </Data>
-
     );
+  }
 
-  // ========================================
-  // RFQ SCREEN
-  // ========================================
+  // ===================================================
+  // RFQ TAB
+  // ===================================================
 
-  } else if (tab === "rfq") {
-
+  else if (tab === "rfq") {
     content = (
-
       <Data
-
         key={version}
-
         path={tabPath(
-
           companyId,
-
           branchId,
-
           "rfqs",
-
           {
-
             ...filters,
-
             page,
-
             limit: 10,
-
             approvalStatus,
-
           },
-
         )}
-
         schema={rfqSchema}
-
       >
-
         {({ data }) =>
-          !matches(
-            data,
-            companyId,
-            branchId,
-          ) ? (
-
+          !matches(data, companyId, branchId) ? (
             wrongScope
-
           ) : (
-
             <>
-
               <Cards
                 data={[
                   [
                     "Total RFQs",
                     data.summary.totalRFQs,
                   ],
+
                   [
                     "Approved",
                     data.summary.approvedRFQs,
                   ],
+
                   [
                     "Pending",
                     data.summary.pendingRFQs,
@@ -2083,10 +1611,7 @@ function Records({
                 ]}
               />
 
-              {/* RFQ TABLE */}
-
               <GridTable
-
                 headers={[
                   "RFQ Number",
                   "Created on",
@@ -2096,24 +1621,15 @@ function Records({
                   "Status",
                   "Action",
                 ]}
-
                 rows={data.rfqs.map((r) => [
-
-                  /* SHORT RFQ NUMBER */
-
                   <span
-
                     key={r.id}
-
                     title={r.rfqNumber}
-
                   >
-
                     {r.rfqNumber
                       .split("-")
                       .slice(0, 3)
                       .join("-")}
-
                   </span>,
 
                   dateLabel(r.createdOn),
@@ -2125,203 +1641,113 @@ function Records({
                   display(r.supplierName),
 
                   <Tag
-
                     key="status"
-
                     label={r.status}
-
                   />,
 
-                  /* RFQ ACTIONS — ONE LINE */
-
                   <div
-
                     className="row"
-
                     key={r.id}
-
                     style={{
-
                       display: "flex",
-
                       flexDirection: "row",
-
                       flexWrap: "nowrap",
-
                       alignItems: "center",
-
                       width: "max-content",
-
                       gap: "8px",
-
                     }}
-
                   >
-
-                    {/* OPEN RFQ */}
-
                     <button
-
                       className="btn2"
-
                       onClick={() =>
-
                         setRecord({
-
                           kind: "rfq",
-
                           id: r.id,
-
                         })
-
                       }
-
                     >
-
                       Open
-
                     </button>
 
-                    {/* APPROVE RFQ */}
-
                     {r.actions.canApprove && (
-
                       <button
-
                         className="primary"
-
                         onClick={() =>
-
                           setDecision({
-
                             kind: "rfq",
-
                             id: r.id,
-
                             action: "approve",
-
                           })
-
                         }
-
                       >
-
                         Approve
-
                       </button>
-
                     )}
-
-                    {/* REJECT RFQ */}
 
                     {r.actions.canReject && (
-
                       <button
-
                         className="btn2"
-
                         onClick={() =>
-
                           setDecision({
-
                             kind: "rfq",
-
                             id: r.id,
-
                             action: "reject",
-
                           })
-
                         }
-
                       >
-
                         Reject
-
                       </button>
-
                     )}
-
                   </div>,
-
                 ])}
-
               />
 
-              {pages(
-                data.pagination.totalPages,
-              )}
-
+              {pages(data.pagination.totalPages)}
             </>
-
           )
         }
-
       </Data>
-
     );
+  }
 
-  // ========================================
-  // GRN SCREEN
-  // ========================================
+  // ===================================================
+  // GRN TAB
+  // ===================================================
 
-  } else if (tab === "grn") {
-
+  else if (tab === "grn") {
     content = (
-
       <Data
-
         key={version}
-
         path={tabPath(
-
           companyId,
-
           branchId,
-
           "grns",
-
           {
-
             ...filters,
-
             page,
-
             limit: 10,
-
             approvalStatus,
-
           },
-
         )}
-
         schema={grnSchema}
-
       >
-
         {({ data }) =>
-          !matches(
-            data,
-            companyId,
-            branchId,
-          ) ? (
-
+          !matches(data, companyId, branchId) ? (
             wrongScope
-
           ) : (
-
             <>
-
               <Cards
                 data={[
                   [
                     "Total GRNs",
                     data.summary.totalGRNs,
                   ],
+
                   [
                     "Approved",
                     data.summary.approvedGRNs,
                   ],
+
                   [
                     "Pending",
                     data.summary.pendingGRNs,
@@ -2329,10 +1755,7 @@ function Records({
                 ]}
               />
 
-              {/* GRN TABLE */}
-
               <GridTable
-
                 headers={[
                   "GRN Number",
                   "Created on",
@@ -2342,9 +1765,7 @@ function Records({
                   "Status",
                   "Action",
                 ]}
-
                 rows={data.grns.map((g) => [
-
                   g.grnNumber,
 
                   dateLabel(g.createdOn),
@@ -2356,397 +1777,217 @@ function Records({
                   display(g.supplierName),
 
                   <Tag
-
                     key="status"
-
                     label={g.status}
-
                   />,
 
                   <div
-
                     className="row"
-
                     key={g.id}
-
                   >
-
-                    {/* VIEW GRN */}
-
                     <button
-
                       className="btn2"
-
                       onClick={() =>
-
                         setRecord({
-
                           kind: "grn",
-
                           id: g.id,
-
                         })
-
                       }
-
                     >
-
                       View
-
                     </button>
 
-                    {/* APPROVE GRN */}
-
                     {g.actions.canApprove && (
-
                       <button
-
                         className="primary"
-
                         onClick={() =>
-
                           setDecision({
-
                             kind: "grn",
-
                             id: g.id,
-
                             action: "approve",
-
                           })
-
                         }
-
                       >
-
                         Approve
-
                       </button>
-
                     )}
-
-                    {/* REJECT GRN */}
 
                     {g.actions.canReject && (
-
                       <button
-
                         className="btn2"
-
                         onClick={() =>
-
                           setDecision({
-
                             kind: "grn",
-
                             id: g.id,
-
                             action: "reject",
-
                           })
-
                         }
-
                       >
-
                         Reject
-
                       </button>
-
                     )}
-
-                    {/* CONVERT PURCHASE */}
 
                     {g.actions.canConvertToPurchase && (
-
                       <button
-
                         className="primary"
-
                         onClick={() =>
-
                           setDecision({
-
                             kind: "grn",
-
                             id: g.id,
-
                             action: "convert",
-
                           })
-
                         }
-
                       >
-
                         Convert Purchase
-
                       </button>
-
                     )}
-
-                    {/* DOWNLOAD INVOICE */}
 
                     {g.actions.canDownload && (
-
                       <Action
-
                         label="Download Invoice"
-
                         run={() =>
-
                           invoiceDownload(
-
                             g.id,
-
                             g.invoiceFile?.fileName ||
-
-                            g.grnNumber + ".pdf",
-
+                              g.grnNumber + ".pdf",
                           )
-
                         }
-
                       />
-
                     )}
-
                   </div>,
-
                 ])}
-
               />
 
-              {pages(
-                data.pagination.totalPages,
-              )}
-
+              {pages(data.pagination.totalPages)}
             </>
-
           )
         }
-
       </Data>
-
     );
+  }
 
-  // ========================================
-  // PURCHASE SCREEN
-  // ========================================
+  // ===================================================
+  // PURCHASE TAB
+  // ===================================================
 
-  } else {
-
+  else {
     const purchaseFilters = {
-
       ...filters,
-
       supplierCode,
-
     };
 
     content = (
-
       <Data
-
         path={tabPath(
-
           companyId,
-
           branchId,
-
           "purchases",
-
           {
-
             ...purchaseFilters,
-
             page,
-
             limit: 10,
-
             invoicePage,
-
             invoiceLimit: 5,
-
           },
-
         )}
-
         schema={purchaseSchema}
-
       >
-
         {({ data }) =>
-          !matches(
-            data,
-            companyId,
-            branchId,
-          ) ? (
-
+          !matches(data, companyId, branchId) ? (
             wrongScope
-
           ) : (
-
             <>
-
-              {/* PURCHASE SUMMARY */}
-
               <Cards
                 data={[
                   [
                     "Total Suppliers",
                     data.summary.totalSuppliers,
                   ],
+
                   [
                     "Total Invoices",
                     data.summary.totalInvoices,
                   ],
+
                   [
                     "Purchase Returns",
-                    data.summary.purchaseReturns
-                      ?? "—",
+                    data.summary.purchaseReturns ?? "—",
                   ],
                 ]}
               />
 
-              {/* PURCHASE EXPORT */}
-
               <div className="between">
-
                 <h2>
-
                   Vendor-wise Purchase History
-
                 </h2>
 
                 <Action
-
                   label="Export"
-
                   run={() =>
-
                     purchaseExport(
-
                       companyId,
-
                       branchId,
-
                       purchaseFilters,
-
                     )
-
                   }
-
                 />
-
               </div>
 
               {supplierCode && (
-
                 <button
-
                   className="btn2"
-
                   onClick={() =>
-
                     change(setSupplier)("")
-
                   }
-
                 >
-
                   All suppliers
-
                 </button>
-
               )}
 
-              {/* PURCHASE HISTORY TABLE */}
-
               <div className="box tablewrap history">
-
                 <table>
-
                   <thead>
-
                     <tr>
-
                       {[
-
                         "Supplier",
-
                         "Total Invoices",
-
                         "Total Purchase Value",
-
                         "Recent Invoice Date",
-
                       ].map((h) => (
-
-                        <th key={h}>
-                          {h}
-                        </th>
-
+                        <th key={h}>{h}</th>
                       ))}
-
                     </tr>
-
                   </thead>
 
                   <tbody>
-
                     {data.suppliers.map((s) => {
-
                       const opened =
-
                         expanded === s.supplierCode ||
-
                         supplierCode === s.supplierCode;
 
                       const current =
-
                         s.invoices.find(
-
                           (i) =>
                             i.invoiceId ===
                             chosenInvoice,
-
                         ) ||
-
                         s.invoices.find(
                           (i) => i.isLatest,
                         ) ||
-
                         s.invoices[0];
 
                       return (
-
-                        <Fragment
-                          key={s.supplierCode}
-                        >
-
-                          {/* SUPPLIER ROW */}
-
+                        <Fragment key={s.supplierCode}>
                           <tr>
-
                             <td>
-
                               <button
-
                                 className="row"
-
                                 aria-expanded={opened}
-
                                 onClick={() => {
-
                                   setExpanded(
-
                                     opened
-
                                       ? ""
-
                                       : s.supplierCode,
-
                                   );
 
                                   setChosenInvoice("");
@@ -2755,208 +1996,132 @@ function Records({
                                     opened &&
                                     supplierCode
                                   ) {
-
-                                    change(
-                                      setSupplier,
-                                    )("");
-
+                                    change(setSupplier)(
+                                      "",
+                                    );
                                   }
-
                                 }}
-
                               >
-
-                                {opened ? "⌄" : "›"}
-
-                                {" "}
+                                {opened ? "⌄" : "›"}{" "}
 
                                 <span>
-
                                   {s.supplierName}
 
                                   <small>
                                     {s.supplierCode}
                                   </small>
-
                                 </span>
-
                               </button>
-
                             </td>
 
                             <td>
-
                               {s.totalInvoices}
-
                             </td>
 
                             <td>
-
                               {rupees(
                                 s.totalPurchaseValue,
                               )}
-
                             </td>
 
                             <td>
-
                               {dateLabel(
                                 s.recentInvoiceDate,
                               )}
-
                             </td>
-
                           </tr>
 
-                          {/* EXPANDED INVOICE DETAILS */}
-
                           {opened && (
-
                             <tr className="expanded">
-
                               <td colSpan={4}>
-
                                 <div className="invoiceGrid">
-
-                                  {/* INVOICE LIST */}
-
                                   <div>
-
                                     Invoices
 
-                                    {s.invoices.map((i) => (
-
-                                      <button
-
-                                        className={
-
-                                          "btn2 between " +
-
-                                          (
-                                            current?.invoiceId ===
+                                    {s.invoices.map(
+                                      (i) => (
+                                        <button
+                                          className={
+                                            "btn2 between " +
+                                            (current
+                                              ?.invoiceId ===
                                             i.invoiceId
-
                                               ? "selected"
+                                              : "")
+                                          }
+                                          key={i.invoiceId}
+                                          onClick={() =>
+                                            setChosenInvoice(
+                                              i.invoiceId,
+                                            )
+                                          }
+                                        >
+                                          {i.invoiceNumber}
 
-                                              : ""
-                                          )
-
-                                        }
-
-                                        key={i.invoiceId}
-
-                                        onClick={() =>
-
-                                          setChosenInvoice(
-
-                                            i.invoiceId,
-
-                                          )
-
-                                        }
-
-                                      >
-
-                                        {i.invoiceNumber}
-
-                                        {i.isLatest && (
-
-                                          <small>
-                                            Latest
-                                          </small>
-
-                                        )}
-
-                                      </button>
-
-                                    ))}
+                                          {i.isLatest && (
+                                            <small>
+                                              Latest
+                                            </small>
+                                          )}
+                                        </button>
+                                      ),
+                                    )}
 
                                     {supplierCode ===
                                     s.supplierCode ? (
-
                                       <Pages
-
                                         page={invoicePage}
-
                                         totalPages={
                                           s.invoicePagination
                                             .totalPages
                                         }
-
                                         change={
                                           setInvoicePage
                                         }
-
                                       />
-
                                     ) : (
-
                                       <button
-
                                         className="link"
-
                                         onClick={() => {
-
                                           setExpanded(
                                             s.supplierCode,
                                           );
 
                                           change(
                                             setSupplier,
-                                          )(
-                                            s.supplierCode,
-                                          );
-
+                                          )(s.supplierCode);
                                         }}
-
                                       >
-
                                         View All Invoices
-
                                       </button>
-
                                     )}
-
                                   </div>
 
-                                  {/* SELECTED INVOICE */}
-
                                   <div>
-
                                     {current ? (
-
                                       <Data
-
                                         path={invoicePath(
-
                                           companyId,
-
                                           branchId,
-
                                           current.invoiceId,
-
                                         )}
-
-                                        schema={invoiceSchema}
-
+                                        schema={
+                                          invoiceSchema
+                                        }
                                       >
-
-                                        {({ data: invoice }) => (
-
+                                        {({
+                                          data: invoice,
+                                        }) => (
                                           <>
-
                                             <b>
-
                                               Invoice:{" "}
-
-                                              {invoice.invoiceNumber}
-
+                                              {
+                                                invoice.invoiceNumber
+                                              }
                                             </b>
 
                                             <small>
-
                                               Invoice Date:{" "}
-
                                               {dateLabel(
                                                 invoice.invoiceDate,
                                               )}
@@ -2964,14 +2129,12 @@ function Records({
                                               {" · "}
 
                                               RFQ Number:{" "}
-
-                                              {invoice.rfqNumbers
-                                                .join(", ")}
-
+                                              {invoice.rfqNumbers.join(
+                                                ", ",
+                                              )}
                                             </small>
 
                                             <GridTable
-
                                               headers={[
                                                 "Category",
                                                 "Item",
@@ -2980,155 +2143,106 @@ function Records({
                                                 "Qty",
                                                 "Value",
                                               ]}
+                                              rows={invoice.items.map(
+                                                (i) => [
+                                                  display(
+                                                    i.category,
+                                                  ),
 
-                                              rows={invoice.items
-                                                .map((i) => [
+                                                  display(
+                                                    i.itemName,
+                                                  ),
 
-                                                  display(i.category),
+                                                  display(
+                                                    i.productCode,
+                                                  ),
 
-                                                  display(i.itemName),
+                                                  display(
+                                                    i.hsnCode,
+                                                  ),
 
-                                                  display(i.productCode),
+                                                  display(
+                                                    i.quantity,
+                                                  ) +
+                                                    " " +
+                                                    (i.uom ||
+                                                      ""),
 
-                                                  display(i.hsnCode),
-
-                                                  display(i.quantity) +
-                                                  " " +
-                                                  (i.uom || ""),
-
-                                                  rupees(i.value),
-
-                                                ])}
-
+                                                  rupees(
+                                                    i.value,
+                                                  ),
+                                                ],
+                                              )}
                                             />
 
                                             <button
-
                                               className="primary"
-
                                               onClick={() =>
-
                                                 setPurchaseInvoice(
-
                                                   current.invoiceId,
-
                                                 )
-
                                               }
-
                                             >
-
                                               View Full Purchase Details
-
                                             </button>
-
                                           </>
-
                                         )}
-
                                       </Data>
-
                                     ) : (
-
                                       <p>
-
-                                        No invoices on this page.
-
+                                        No invoices on
+                                        this page.
                                       </p>
-
                                     )}
-
                                   </div>
-
                                 </div>
-
                               </td>
-
                             </tr>
-
                           )}
-
                         </Fragment>
-
                       );
-
                     })}
 
                     {!data.suppliers.length && (
-
                       <tr>
-
                         <td
-
                           colSpan={4}
-
                           className="empty"
-
                         >
-
                           No purchase records found.
-
                         </td>
-
                       </tr>
-
                     )}
-
                   </tbody>
-
                 </table>
-
               </div>
 
-              {pages(
-                data.pagination.totalPages,
-              )}
-
+              {pages(data.pagination.totalPages)}
             </>
-
           )
         }
-
       </Data>
-
     );
-
   }
 
-  // ========================================
-  // FINAL STORE CONTENT
-  // ========================================
+  // ===================================================
+  // MAIN RECORDS RENDER
+  // ===================================================
 
   return (
-
     <>
-
       {notice && (
-
-        <p role="status">
-
-          {notice}
-
-        </p>
-
+        <p role="status">{notice}</p>
       )}
 
       {controls}
 
-      {/* INVENTORY VIEW FILTER */}
-
       {tab === "inventory" && (
-
         <div className="row">
-
           <Select
-
             label="Inventory View"
-
             value={view}
-
             values={[
-
               [
                 "receipts",
                 "Inventory IN / Receipts",
@@ -3138,187 +2252,93 @@ function Records({
                 "stocks",
                 "Current Stock",
               ],
-
             ]}
-
             change={(v) => {
-
               change(setView)(v);
 
               setStockStatus("");
-
             }}
-
           />
 
           {view === "stocks" && (
-
             <Select
-
               label="Stock Status"
-
               value={stockStatus}
-
               values={[
-
                 ["", "All"],
-
                 ["in_stock", "In Stock"],
-
                 ["low_stock", "Low Stock"],
-
                 ["out_of_stock", "Out of Stock"],
-
               ]}
-
               change={change(setStockStatus)}
-
             />
-
           )}
-
         </div>
-
       )}
 
-      {/* DATE RANGE VALIDATION */}
-
-      {fromDate &&
-      toDate &&
-      fromDate > toDate ? (
-
+      {fromDate && toDate && fromDate > toDate ? (
         <p role="alert">
-
           From date must be before To date.
-
         </p>
-
       ) : (
-
         content
-
       )}
-
-      {/* RFQ AND GRN VIEW MODAL */}
 
       {record && (
-
         <RecordModal
-
           kind={record.kind}
-
           recordId={record.id}
-
-          close={() =>
-
-            setRecord(null)
-
-          }
-
+          close={() => setRecord(null)}
         />
-
       )}
-
-      {/* APPROVE / REJECT / CONVERT MODAL */}
 
       {decision && (
-
         <DecisionModal
-
           decision={decision}
-
-          close={() =>
-
-            setDecision(null)
-
-          }
-
+          close={() => setDecision(null)}
           done={done}
-
         />
-
       )}
 
-      {/* ====================================
-          FULL PURCHASE DETAILS MODAL
-      ==================================== */}
+      {/* FULL PURCHASE DETAILS MODAL */}
 
       {purchaseInvoice && (
-
         <Modal
-
           title="Purchase Details"
-
-          close={() =>
-
-            setPurchaseInvoice(null)
-
-          }
-
+          close={() => setPurchaseInvoice(null)}
         >
-
           <Data
-
             path={invoicePath(
-
               companyId,
-
               branchId,
-
               purchaseInvoice,
-
             )}
-
             schema={invoiceSchema}
-
           >
-
             {({ data }) => (
-
               <>
-
                 <h2>
-
                   Invoice: {data.invoiceNumber}
-
                 </h2>
 
                 <small>
-
                   {dateLabel(data.invoiceDate)}
-
                   {" · "}
-
                   {display(data.supplierName)}
-
                   {" · RFQ: "}
-
                   {data.rfqNumbers.join(", ")}
-
                 </small>
 
-                {/* PURCHASE ITEMS */}
-
                 <GridTable
-
                   headers={[
-
                     "Category",
-
                     "Item",
-
                     "Product Code",
-
                     "HSN",
-
                     "Qty",
-
                     "Value",
-
                   ]}
-
                   rows={data.items.map((i) => [
-
                     display(i.category),
 
                     display(i.itemName),
@@ -3328,107 +2348,62 @@ function Records({
                     display(i.hsnCode),
 
                     display(i.quantity) +
-                    " " +
-                    (i.uom || ""),
+                      " " +
+                      (i.uom || ""),
 
                     rupees(i.value),
-
                   ])}
-
                 />
 
-                {/* PURCHASE AMOUNTS */}
-
                 <Cards
-
                   data={[
-
                     [
                       "Taxable Amount",
-                      rupees(
-                        data.totalTaxableAmount,
-                      ),
+                      rupees(data.totalTaxableAmount),
                     ],
 
                     [
                       "GST",
-                      rupees(
-                        data.totalGstAmount,
-                      ),
+                      rupees(data.totalGstAmount),
                     ],
 
                     [
                       "Total Purchase Value",
-                      rupees(
-                        data.totalPurchaseValue,
-                      ),
+                      rupees(data.totalPurchaseValue),
                     ],
-
                   ]}
-
                 />
 
-                {/* DOWNLOAD PURCHASE INVOICES */}
-
                 {data.grns
-
-                  .filter((g) =>
-
-                    g.invoiceFile
-
-                  )
-
+                  .filter((g) => g.invoiceFile)
                   .map((g) => (
-
                     <Action
-
                       key={g.id}
-
                       label={
-
                         "Download " +
-
                         display(g.grnNumber)
-
                       }
-
                       run={() =>
-
                         invoiceDownload(
-
                           g.id,
-
                           g.invoiceFile?.fileName ||
-
-                          "invoice.pdf",
-
+                            "invoice.pdf",
                         )
-
                       }
-
                     />
-
                   ))}
-
               </>
-
             )}
-
           </Data>
-
         </Modal>
-
       )}
-
     </>
-
   );
-
 }
 
-// ==========================================
-// EMPLOYEE AND SUPPLIER MANAGEMENT
-// ==========================================
+// =====================================================
+// EMPLOYEE MANAGEMENT / SUPPLIERS
+// =====================================================
 
 export function LivePeople({
   companyId,
@@ -3441,133 +2416,70 @@ export function LivePeople({
   query: string;
   suppliers?: boolean;
 }) {
-
-  const [chosen, setChosen] =
-    useState("");
+  const [chosen, setChosen] = useState("");
 
   return (
-
     <Data
-
       path={storePath(companyId)}
-
       schema={storeListSchema}
-
     >
-
       {({ stores }) => {
-
         const list = stores.filter(
-
-          (s) =>
-
-            s.company_id === companyId,
-
+          (s) => s.company_id === companyId,
         );
 
         const store: Store | undefined =
-
           list.find(
-
-            (s) =>
-
-              String(s.id) === chosen,
-
-          ) ||
-
-          list[0];
+            (s) => String(s.id) === chosen,
+          ) || list[0];
 
         if (!store) {
-
           return (
-
             <p>
-
               No stores in this company.
               Create a store first.
-
             </p>
-
           );
-
         }
 
         return (
-
           <>
-
             <h1>
-
               {suppliers
-
                 ? "Purchase Suppliers"
-
                 : "Employee Management"}
-
             </h1>
 
-            {/* STORE SELECTION */}
-
             <Select
-
               label="Store"
-
               value={String(store.id)}
-
               values={list.map((s) => [
-
                 String(s.id),
-
                 s.name,
-
               ])}
-
               change={setChosen}
-
             />
 
             {suppliers ? (
-
               <LiveStoreTab
-
                 companyId={companyId}
-
                 branchId={store.id}
-
                 tab="purchase"
-
               />
-
             ) : (
-
               <Employees
-
                 key={store.id}
-
                 store={store}
-
                 active={
-
                   active &&
-
                   store.status === "ACTIVE"
-
                 }
-
                 query={query}
-
               />
-
             )}
-
           </>
-
         );
-
       }}
-
     </Data>
-
   );
-
 }
