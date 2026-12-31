@@ -23,7 +23,7 @@ import {
   Action,
   DecisionModal,
   RecordModal,
-} from "./LiveScreens";
+} from "./LiveScreensBase";
 
 // ==========================================
 // APPROVAL TABS

@@ -62,7 +62,6 @@ import {
   LiveStoreTab,
   LivePeople,
 } from "./LiveScreens";
-
 import {
   CompanyEmployees,
 } from "./Employees";
