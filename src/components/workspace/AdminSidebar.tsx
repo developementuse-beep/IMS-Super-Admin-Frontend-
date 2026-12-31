@@ -22,35 +22,19 @@ import { Brand } from "./Sidebar";
 import type { Company } from "@/features/workspace/demoData";
 
 export const companyNavigation = [
-  [
-    "dashboard",
-    "Dashboard",
-    LayoutDashboard,
-  ],
+  ["dashboard", "Dashboard", LayoutDashboard],
 
-  [
-    "stores",
-    "Store Overview",
-    LayoutDashboard,
-  ],
+  ["stores", "Store Overview", LayoutDashboard],
 
-  [
-    "employees",
-    "Employee Management",
-    LayoutDashboard,
-  ],
+  ["employees", "Employee Management", LayoutDashboard],
 
-  [
-    "approvals",
-    "Approvals",
-    ClipboardList,
-  ],
+  ["purchase", "Purchase", ShoppingCart],
 
-  [
-    "suppliers",
-    "Suppliers",
-    LayoutDashboard,
-  ],
+  ["sales", "Sales", Banknote],
+
+  ["approvals", "Approvals", ClipboardList],
+
+  ["suppliers", "Suppliers", LayoutDashboard],
 ] as const;
 export const storeNavigation = [
   ["overview", "Overview", LayoutDashboard],

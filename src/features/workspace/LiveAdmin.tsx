@@ -17,7 +17,9 @@ import {
   Plus,
   Sun,
 } from "lucide-react";
+import CompanyPurchase from "./CompanyPurchase";
 
+import CompanySales from "./CompanySales";
 import AdminSidebar, {
   CompanyLogo,
   storeNavigation,
@@ -1057,7 +1059,41 @@ export default function LiveAdmin({
 
                     />
 
-                  ) : view === "approvals" ? (
+                 ) : view === "purchase" ? (
+
+  <CompanyPurchase
+    key={company.id}
+    query={search}
+  />
+
+) : view === "sales" ? (
+
+  <CompanySales
+    key={company.id}
+    companyId={company.id}
+    orderId={branchId}
+    query={search}
+    move={move}
+  />
+
+) : view === "purchase" ? (
+
+  <CompanyPurchase
+    key={company.id}
+    query={search}
+  />
+
+) : view === "sales" ? (
+
+  <CompanySales
+    key={company.id}
+    companyId={company.id}
+    orderId={branchId}
+    query={search}
+    move={move}
+  />
+
+) : view === "approvals" ? (
 
                     /* ===============================
                        NEW CENTRAL APPROVALS SCREEN
