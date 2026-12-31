@@ -115,7 +115,6 @@ function Select({
   return (
     <label>
       {label}
-
       <select
         aria-label={label}
         value={value}
@@ -226,11 +225,7 @@ export function Action({
 // DASHBOARD CHARTS
 // =====================================================
 
-function Charts({
-  data,
-}: {
-  data: ChartData;
-}) {
+function Charts({ data }: { data: ChartData }) {
   const rows = data.inventoryManagement.data;
 
   const max = Math.max(
@@ -419,7 +414,7 @@ function ChartTools({
 }
 
 // =====================================================
-// COMPANY DASHBOARD — UPDATED REALTIME CARDS
+// COMPLETE COMPANY DASHBOARD
 // =====================================================
 
 export function LiveDashboard({
@@ -461,8 +456,6 @@ export function LiveDashboard({
             wrongScope
           ) : (
             <>
-              {/* DASHBOARD SUMMARY CARDS */}
-
               <div className="dashboard-summary">
                 <Cards
                   data={[
@@ -478,31 +471,12 @@ export function LiveDashboard({
 
                     [
                       "Total Quantity (Realtime)",
-
-                      data.summary.totalQuantityByUom
-                        ? data.summary.totalQuantityByUom.length
-                          ? data.summary.totalQuantityByUom
-                              .map(
-                                (item) =>
-                                  item.quantity.toLocaleString(
-                                    "en-IN",
-                                    {
-                                      maximumFractionDigits: 3,
-                                    },
-                                  ) +
-                                  " " +
-                                  item.uom,
-                              )
-                              .join(" / ")
-                          : "0"
-                        : data.summary.totalQuantity ?? "—",
+                      data.summary.totalQuantity ?? "—",
                     ],
 
                     [
                       "Inventory Value",
-                      rupees(
-                        data.summary.inventoryValue,
-                      ),
+                      rupees(data.summary.inventoryValue),
                     ],
 
                     [
@@ -513,8 +487,6 @@ export function LiveDashboard({
                     ["Pending SOs", "—"],
                   ]}
                 />
-
-                {/* REALTIME INDICATOR */}
 
                 <div
                   style={{
@@ -540,8 +512,6 @@ export function LiveDashboard({
                   Realtime · Auto-refresh every 30 seconds
                 </div>
               </div>
-
-              {/* DASHBOARD CHART FILTERS */}
 
               <ChartTools
                 period={period}
@@ -569,36 +539,29 @@ export function LiveDashboard({
                       "Stock Out",
                       "Action",
                     ]}
-                    rows={data.storeOverview.map(
-                      (s) => [
-                        s.storeName,
+                    rows={data.storeOverview.map((s) => [
+                      s.storeName,
+                      s.stockQty,
+                      s.purchase,
+                      s.sale,
+                      s.stockIn,
+                      s.stockOut,
 
-                        s.stockQty,
-
-                        s.purchase,
-
-                        s.sale,
-
-                        s.stockIn,
-
-                        s.stockOut,
-
-                        <button
-                          key={s.branchId}
-                          className="link"
-                          onClick={() =>
-                            move(
-                              companyId +
-                                "/store/" +
-                                s.branchId +
-                                "/overview",
-                            )
-                          }
-                        >
-                          View
-                        </button>,
-                      ],
-                    )}
+                      <button
+                        key={s.branchId}
+                        className="link"
+                        onClick={() =>
+                          move(
+                            companyId +
+                              "/store/" +
+                              s.branchId +
+                              "/overview",
+                          )
+                        }
+                      >
+                        View
+                      </button>,
+                    ])}
                   />
                 </section>
 
@@ -606,21 +569,17 @@ export function LiveDashboard({
                   <h2>Recent Activities</h2>
 
                   {data.recentActivities.length ? (
-                    data.recentActivities.map(
-                      (a, i) => (
-                        <div key={i}>
-                          <strong>
-                            {a.title}
-                          </strong>
+                    data.recentActivities.map((a, i) => (
+                      <div key={i}>
+                        <strong>{a.title}</strong>
 
-                          <small>
-                            {display(a.description)}
-                            {" · "}
-                            {dateLabel(a.createdAt)}
-                          </small>
-                        </div>
-                      ),
-                    )
+                        <small>
+                          {display(a.description)}
+                          {" · "}
+                          {dateLabel(a.createdAt)}
+                        </small>
+                      </div>
+                    ))
                   ) : (
                     <p>No recent activities</p>
                   )}
@@ -635,7 +594,7 @@ export function LiveDashboard({
 }
 
 // =====================================================
-// STORE OVERVIEW
+// COMPANY STORE OVERVIEW
 // =====================================================
 
 export function LiveStores({
@@ -807,17 +766,11 @@ export function LiveStores({
                   ]}
                   rows={data.stores.map((s) => [
                     s.storeName,
-
                     s.stockItems,
-
                     rupees(s.purchase),
-
                     rupees(s.sales),
-
                     s.stockIn,
-
                     s.stockOut,
-
                     view(s.branchId),
                   ])}
                 />
@@ -844,7 +797,7 @@ export function LiveStores({
 }
 
 // =====================================================
-// SINGLE STORE OVERVIEW
+// PARTICULAR STORE OVERVIEW — UPDATED
 // =====================================================
 
 function Overview({
@@ -869,22 +822,35 @@ function Overview({
         },
       )}
       schema={overviewSchema}
+      refreshMs={30000}
     >
       {({ data }) =>
         !matches(data, companyId, branchId) ? (
           wrongScope
         ) : (
           <>
+            {/* PARTICULAR STORE SUMMARY CARDS */}
+
             <Cards
               data={[
                 [
                   "Inventory Value",
-                  rupees(
-                    data.summary.inventoryValue,
-                  ),
+                  rupees(data.summary.inventoryValue),
+                ],
+
+                [
+                  "Total No. of Items (Realtime)",
+                  data.summary.totalItems ?? "—",
+                ],
+
+                [
+                  "Total Quantity (Realtime)",
+                  data.summary.totalQuantity ?? "—",
                 ],
               ]}
             />
+
+            {/* PURCHASE AND SALES OVERVIEW */}
 
             <div className="charts">
               <section className="box storeTable">
@@ -904,8 +870,8 @@ function Overview({
 
                     [
                       "Purchase Returns",
-                      data.purchaseOverview
-                        .purchaseReturns ?? "—",
+                      data.purchaseOverview.purchaseReturns ??
+                        "—",
                     ],
                   ]}
                 />
@@ -989,9 +955,7 @@ export function DecisionModal({
             decision.kind.toUpperCase()
       }
       close={() => {
-        if (!lock.current) {
-          close();
-        }
+        if (!lock.current) close();
       }}
     >
       <form
@@ -1012,20 +976,14 @@ export function DecisionModal({
               decision.action === "convert"
                 ? await convertPurchase(
                     decision.id,
-                    String(
-                      f.get("invoiceDate") || "",
-                    ),
-                    String(
-                      f.get("supplierCode") || "",
-                    ),
+                    String(f.get("invoiceDate") || ""),
+                    String(f.get("supplierCode") || ""),
                   )
                 : await review(
                     decision.kind,
                     decision.id,
                     decision.action,
-                    String(
-                      f.get("reason") || "",
-                    ).trim(),
+                    String(f.get("reason") || "").trim(),
                   );
 
             if (
@@ -1096,9 +1054,7 @@ export function DecisionModal({
           </p>
         )}
 
-        {error && (
-          <p role="alert">{error}</p>
-        )}
+        {error && <p role="alert">{error}</p>}
 
         <footer>
           <button
@@ -1322,15 +1278,10 @@ function Records({
   const [approvalStatus, setApproval] =
     useState("");
 
-  const [view, setView] =
-    useState("receipts");
+  const [view, setView] = useState("receipts");
+  const [stockStatus, setStockStatus] = useState("");
 
-  const [stockStatus, setStockStatus] =
-    useState("");
-
-  const [category, setCategory] =
-    useState("");
-
+  const [category, setCategory] = useState("");
   const [uom, setUom] = useState("");
 
   const [supplierCode, setSupplier] =
@@ -1350,14 +1301,12 @@ function Records({
   const [purchaseInvoice, setPurchaseInvoice] =
     useState<string | null>(null);
 
-  const [expanded, setExpanded] =
-    useState("");
+  const [expanded, setExpanded] = useState("");
 
   const [chosenInvoice, setChosenInvoice] =
     useState("");
 
   const [version, setVersion] = useState(0);
-
   const [notice, setNotice] = useState("");
 
   const filters = {
@@ -1392,9 +1341,7 @@ function Records({
     />
   );
 
-  // ===================================================
   // COMMON FILTERS
-  // ===================================================
 
   const controls = (
     <div className="row">
@@ -1640,10 +1587,7 @@ function Records({
 
                   display(r.supplierName),
 
-                  <Tag
-                    key="status"
-                    label={r.status}
-                  />,
+                  <Tag key="status" label={r.status} />,
 
                   <div
                     className="row"
@@ -1776,10 +1720,7 @@ function Records({
 
                   display(g.supplierName),
 
-                  <Tag
-                    key="status"
-                    label={g.status}
-                  />,
+                  <Tag key="status" label={g.status} />,
 
                   <div
                     className="row"
@@ -1917,9 +1858,7 @@ function Records({
               />
 
               <div className="between">
-                <h2>
-                  Vendor-wise Purchase History
-                </h2>
+                <h2>Vendor-wise Purchase History</h2>
 
                 <Action
                   label="Export"
@@ -1968,8 +1907,7 @@ function Records({
                       const current =
                         s.invoices.find(
                           (i) =>
-                            i.invoiceId ===
-                            chosenInvoice,
+                            i.invoiceId === chosenInvoice,
                         ) ||
                         s.invoices.find(
                           (i) => i.isLatest,
@@ -1996,9 +1934,7 @@ function Records({
                                     opened &&
                                     supplierCode
                                   ) {
-                                    change(setSupplier)(
-                                      "",
-                                    );
+                                    change(setSupplier)("");
                                   }
                                 }}
                               >
@@ -2014,20 +1950,14 @@ function Records({
                               </button>
                             </td>
 
+                            <td>{s.totalInvoices}</td>
+
                             <td>
-                              {s.totalInvoices}
+                              {rupees(s.totalPurchaseValue)}
                             </td>
 
                             <td>
-                              {rupees(
-                                s.totalPurchaseValue,
-                              )}
-                            </td>
-
-                            <td>
-                              {dateLabel(
-                                s.recentInvoiceDate,
-                              )}
+                              {dateLabel(s.recentInvoiceDate)}
                             </td>
                           </tr>
 
@@ -2038,46 +1968,38 @@ function Records({
                                   <div>
                                     Invoices
 
-                                    {s.invoices.map(
-                                      (i) => (
-                                        <button
-                                          className={
-                                            "btn2 between " +
-                                            (current
-                                              ?.invoiceId ===
-                                            i.invoiceId
-                                              ? "selected"
-                                              : "")
-                                          }
-                                          key={i.invoiceId}
-                                          onClick={() =>
-                                            setChosenInvoice(
-                                              i.invoiceId,
-                                            )
-                                          }
-                                        >
-                                          {i.invoiceNumber}
+                                    {s.invoices.map((i) => (
+                                      <button
+                                        className={
+                                          "btn2 between " +
+                                          (current?.invoiceId ===
+                                          i.invoiceId
+                                            ? "selected"
+                                            : "")
+                                        }
+                                        key={i.invoiceId}
+                                        onClick={() =>
+                                          setChosenInvoice(
+                                            i.invoiceId,
+                                          )
+                                        }
+                                      >
+                                        {i.invoiceNumber}
 
-                                          {i.isLatest && (
-                                            <small>
-                                              Latest
-                                            </small>
-                                          )}
-                                        </button>
-                                      ),
-                                    )}
+                                        {i.isLatest && (
+                                          <small>Latest</small>
+                                        )}
+                                      </button>
+                                    ))}
 
                                     {supplierCode ===
                                     s.supplierCode ? (
                                       <Pages
                                         page={invoicePage}
                                         totalPages={
-                                          s.invoicePagination
-                                            .totalPages
+                                          s.invoicePagination.totalPages
                                         }
-                                        change={
-                                          setInvoicePage
-                                        }
+                                        change={setInvoicePage}
                                       />
                                     ) : (
                                       <button
@@ -2087,9 +2009,9 @@ function Records({
                                             s.supplierCode,
                                           );
 
-                                          change(
-                                            setSupplier,
-                                          )(s.supplierCode);
+                                          change(setSupplier)(
+                                            s.supplierCode,
+                                          );
                                         }}
                                       >
                                         View All Invoices
@@ -2105,19 +2027,13 @@ function Records({
                                           branchId,
                                           current.invoiceId,
                                         )}
-                                        schema={
-                                          invoiceSchema
-                                        }
+                                        schema={invoiceSchema}
                                       >
-                                        {({
-                                          data: invoice,
-                                        }) => (
+                                        {({ data: invoice }) => (
                                           <>
                                             <b>
                                               Invoice:{" "}
-                                              {
-                                                invoice.invoiceNumber
-                                              }
+                                              {invoice.invoiceNumber}
                                             </b>
 
                                             <small>
@@ -2129,9 +2045,7 @@ function Records({
                                               {" · "}
 
                                               RFQ Number:{" "}
-                                              {invoice.rfqNumbers.join(
-                                                ", ",
-                                              )}
+                                              {invoice.rfqNumbers.join(", ")}
                                             </small>
 
                                             <GridTable
@@ -2145,32 +2059,19 @@ function Records({
                                               ]}
                                               rows={invoice.items.map(
                                                 (i) => [
-                                                  display(
-                                                    i.category,
-                                                  ),
+                                                  display(i.category),
 
-                                                  display(
-                                                    i.itemName,
-                                                  ),
+                                                  display(i.itemName),
 
-                                                  display(
-                                                    i.productCode,
-                                                  ),
+                                                  display(i.productCode),
 
-                                                  display(
-                                                    i.hsnCode,
-                                                  ),
+                                                  display(i.hsnCode),
 
-                                                  display(
-                                                    i.quantity,
-                                                  ) +
+                                                  display(i.quantity) +
                                                     " " +
-                                                    (i.uom ||
-                                                      ""),
+                                                    (i.uom || ""),
 
-                                                  rupees(
-                                                    i.value,
-                                                  ),
+                                                  rupees(i.value),
                                                 ],
                                               )}
                                             />
@@ -2190,8 +2091,7 @@ function Records({
                                       </Data>
                                     ) : (
                                       <p>
-                                        No invoices on
-                                        this page.
+                                        No invoices on this page.
                                       </p>
                                     )}
                                   </div>
@@ -2247,7 +2147,6 @@ function Records({
                 "receipts",
                 "Inventory IN / Receipts",
               ],
-
               [
                 "stocks",
                 "Current Stock",
@@ -2255,7 +2154,6 @@ function Records({
             ]}
             change={(v) => {
               change(setView)(v);
-
               setStockStatus("");
             }}
           />
@@ -2276,7 +2174,9 @@ function Records({
         </div>
       )}
 
-      {fromDate && toDate && fromDate > toDate ? (
+      {fromDate &&
+      toDate &&
+      fromDate > toDate ? (
         <p role="alert">
           From date must be before To date.
         </p>
@@ -2300,7 +2200,7 @@ function Records({
         />
       )}
 
-      {/* FULL PURCHASE DETAILS MODAL */}
+      {/* FULL PURCHASE DETAILS */}
 
       {purchaseInvoice && (
         <Modal

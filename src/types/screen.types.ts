@@ -41,7 +41,9 @@ const envelope = <T extends z.ZodType>(data: T) =>
 export const chartSchema = z.object({
   inventoryManagement: z.object({
     period: z.string(),
+
     uom: text,
+
     availableUoms: z.array(z.string()),
 
     data: z.array(
@@ -67,7 +69,7 @@ export const chartSchema = z.object({
 export type ChartData = z.infer<typeof chartSchema>;
 
 // =====================================================
-// DASHBOARD SCHEMA — UPDATED
+// COMPANY DASHBOARD SCHEMA
 // =====================================================
 
 export const dashboardSchema = envelope(
@@ -79,15 +81,9 @@ export const dashboardSchema = envelope(
 
       activeStores: n,
 
-      // TOTAL COMPANY ITEMS — REALTIME
-
       totalItems: n.optional(),
 
-      // TOTAL COMPANY QUANTITY — REALTIME
-
       totalQuantity: n.nullish(),
-
-      // UNIT-WISE QUANTITY
 
       totalQuantityByUom: z
         .array(
@@ -126,7 +122,7 @@ export const dashboardSchema = envelope(
 );
 
 // =====================================================
-// STORE OVERVIEW SCHEMA
+// PARTICULAR STORE OVERVIEW SCHEMA — UPDATED
 // =====================================================
 
 export const overviewSchema = envelope(
@@ -134,18 +130,29 @@ export const overviewSchema = envelope(
     ...scope,
 
     summary: z.object({
+
+      // STORE WISE REALTIME TOTALS
+
+      totalItems: n.optional(),
+
+      totalQuantity: n.nullish(),
+
       inventoryValue: amount,
     }),
 
     purchaseOverview: z.object({
       pendingRFQs: n,
+
       receivedOrders: n,
+
       purchaseReturns: n.nullish(),
     }),
 
     salesOverview: z.object({
       pendingSOs: n.nullish(),
+
       completedOrders: n,
+
       salesReturns: n.nullish(),
     }),
   }),
@@ -168,6 +175,7 @@ export const inventorySchema = envelope(
 
     filters: z.object({
       availableCategories: z.array(z.string()),
+
       availableUoms: z.array(z.string()),
     }),
 
@@ -178,8 +186,6 @@ export const inventorySchema = envelope(
         itemName: text,
 
         itemCode: text,
-
-        // BATCH ID
 
         batchId: text,
 
