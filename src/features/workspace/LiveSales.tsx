@@ -5,7 +5,7 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-
+import CardIcon from "@/components/workspace/CardIcon";
 import {
   CalendarDays,
   ChevronLeft,
@@ -937,8 +937,8 @@ export default function LiveSales({
             key={label}
           >
             <i>
-              <Users />
-            </i>
+  <CardIcon label={label} />
+</i>
 
             <div>
               <small>

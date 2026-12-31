@@ -4,7 +4,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-
+import CardIcon from "@/components/workspace/CardIcon";
 import {
   CalendarDays,
   ChevronLeft,
@@ -275,8 +275,8 @@ export function DemoStats({
             key={label}
           >
             <i>
-              <Users />
-            </i>
+  <CardIcon label={label} />
+</i>
 
             <div>
               <small>

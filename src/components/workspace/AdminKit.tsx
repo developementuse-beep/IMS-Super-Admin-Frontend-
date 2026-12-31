@@ -17,6 +17,7 @@ import {
   Download,
 } from "lucide-react";
 import { csv, type Fields } from "@/features/workspace/demoData";
+import CardIcon from "./CardIcon";
 export type Edit = (data: import("@/features/workspace/demoData").DB) => void;
 export type Save = (edit: Edit, message: string) => void;
 export function Modal({
@@ -82,9 +83,9 @@ export function Cards({
 
         return (
           <section className="stat box" key={name}>
-            <i>
-              <Users />
-            </i>
+           <i>
+  <CardIcon label={name} />
+</i>
 
             <div>
               <small>

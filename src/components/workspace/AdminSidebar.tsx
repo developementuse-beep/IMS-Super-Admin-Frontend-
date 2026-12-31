@@ -6,12 +6,15 @@ import {
   Settings,
   LogOut,
   LayoutDashboard,
-  ChartColumnIncreasing,
+  Warehouse,
+  UsersRound,
   Package,
   FileText,
   ClipboardList,
+  ClipboardCheck,
   ShoppingCart,
   Banknote,
+  Truck,
   ChartNoAxesCombined,
   ChevronDown,
   Plus,
@@ -19,42 +22,101 @@ import {
 } from "lucide-react";
 
 import { Brand } from "./Sidebar";
-import type { Company } from "@/features/workspace/demoData";
+
+import type {
+  Company,
+} from "@/features/workspace/demoData";
+
+// =====================================================
+// COMPANY SIDEBAR NAVIGATION
+// =====================================================
 
 export const companyNavigation = [
-  ["dashboard", "Dashboard", LayoutDashboard],
+  [
+    "dashboard",
+    "Dashboard",
+    LayoutDashboard,
+  ],
 
-  ["stores", "Store Overview", LayoutDashboard],
+  [
+    "stores",
+    "Store Overview",
+    Warehouse,
+  ],
 
-  ["employees", "Employee Management", LayoutDashboard],
+  [
+    "employees",
+    "Employee Management",
+    UsersRound,
+  ],
 
-  ["purchase", "Purchase", ShoppingCart],
+  [
+    "purchase",
+    "Purchase",
+    ShoppingCart,
+  ],
 
-  ["sales", "Sales", Banknote],
+  [
+    "sales",
+    "Sales",
+    ChartNoAxesCombined,
+  ],
 
-  ["approvals", "Approvals", ClipboardList],
+  [
+    "approvals",
+    "Approvals",
+    ClipboardCheck,
+  ],
 
-  ["suppliers", "Suppliers", LayoutDashboard],
+  [
+    "suppliers",
+    "Suppliers",
+    Truck,
+  ],
 ] as const;
+
+// =====================================================
+// STORE NAVIGATION
+// =====================================================
+
 export const storeNavigation = [
   ["overview", "Overview", LayoutDashboard],
+
   ["inventory", "Inventory", Package],
+
   ["rfq", "RFQ", FileText],
+
   ["grn", "GRN", ClipboardList],
+
   ["purchase", "Purchase", ShoppingCart],
+
   ["sales", "Sales", Banknote],
+
   ["reports", "Reports", ChartNoAxesCombined],
 ] as const;
 
-export function CompanyLogo({ c }: { c: Company }) {
+// =====================================================
+// COMPANY LOGO
+// =====================================================
+
+export function CompanyLogo({
+  c,
+}: {
+  c: Company;
+}) {
   return c.logo ? (
     <span
       className="companyLogo"
-      style={{ backgroundImage: 'url("' + c.logo + '")' }}
+      style={{
+        backgroundImage: 'url("' + c.logo + '")',
+      }}
       aria-hidden="true"
     />
   ) : (
-    <span className="companyLogo letter" aria-hidden="true">
+    <span
+      className="companyLogo letter"
+      aria-hidden="true"
+    >
       {c.name
         .split(" ")
         .map((w) => w[0])
@@ -64,20 +126,39 @@ export function CompanyLogo({ c }: { c: Company }) {
   );
 }
 
+// =====================================================
+// SIDEBAR PROPS
+// =====================================================
+
 type Props = {
   companies: Company[];
+
   company?: Company;
+
   view: string;
+
   companyPage: boolean;
+
   collapsed: boolean;
+
   mobile: boolean;
+
   menu: boolean;
+
   onToggle: () => void;
+
   onMenu: () => void;
+
   onSettings: () => void;
+
   onLogout: () => void;
+
   move: (path?: string) => void;
 };
+
+// =====================================================
+// SUPER ADMIN SIDEBAR
+// =====================================================
 
 export default function AdminSidebar({
   companies,
@@ -94,26 +175,55 @@ export default function AdminSidebar({
   move,
 }: Props) {
   const companyPath = company?.id;
-  const isCompact = collapsed && !mobile;
+
+  const isCompact =
+    collapsed && !mobile;
+
   return (
-    <aside className="side box adminSidebar" aria-label="Super Admin sidebar">
+    <aside
+      className="side box adminSidebar"
+      aria-label="Super Admin sidebar"
+    >
+      {/* ===============================================
+          IMS LOGO AND SIDEBAR TOGGLE
+      =============================================== */}
+
       <div className="between">
-        <button aria-label="Select a company" onClick={() => move()}>
+        <button
+          aria-label="Select a company"
+          onClick={() => move()}
+        >
           <Brand compact={isCompact} />
         </button>
+
         <button
           className="collapse"
-          aria-label={isCompact ? "Expand sidebar" : "Collapse sidebar"}
+          aria-label={
+            isCompact
+              ? "Expand sidebar"
+              : "Collapse sidebar"
+          }
           aria-expanded={!isCompact}
-          title={isCompact ? "Expand sidebar" : "Collapse sidebar"}
+          title={
+            isCompact
+              ? "Expand sidebar"
+              : "Collapse sidebar"
+          }
           onClick={onToggle}
         >
           <PanelLeft />
         </button>
       </div>
 
+      {/* ===============================================
+          CURRENT COMPANY
+      =============================================== */}
+
       <div className="switch">
-        <span>Current Company</span>
+        <span>
+          Current Company
+        </span>
+
         <button
           className="companyButton"
           aria-label="Switch company"
@@ -121,70 +231,173 @@ export default function AdminSidebar({
           aria-controls="admin-company-options"
           onClick={onMenu}
         >
-          {company ? <CompanyLogo c={company} /> : <Building2 />}
-          <b>{company?.name || "Select Company"}</b>
+          {company ? (
+            <CompanyLogo c={company} />
+          ) : (
+            <Building2 />
+          )}
+
+          <b>
+            {company?.name || "Select Company"}
+          </b>
+
           <ChevronDown />
         </button>
+
+        {/* COMPANY DROPDOWN */}
+
         {menu && (
-          <div className="sidebarOptions" id="admin-company-options">
+          <div
+            className="sidebarOptions"
+            id="admin-company-options"
+          >
             {companies.map((c) => (
-              <button key={c.id} onClick={() => move(c.id + "/stores")}>
+              <button
+                key={c.id}
+                onClick={() =>
+                  move(c.id + "/stores")
+                }
+              >
                 <CompanyLogo c={c} />
-                <span>{c.name}</span>
+
+                <span>
+                  {c.name}
+                </span>
+
                 {c.id === companyPath && (
                   <Check aria-label="Selected company" />
                 )}
               </button>
             ))}
-            <button onClick={() => move()}>
+
+            {/* ALL COMPANIES */}
+
+            <button
+              onClick={() => move()}
+            >
               <Building2 />
-              <span>All Companies</span>
+
+              <span>
+                All Companies
+              </span>
             </button>
-            <button onClick={() => move("new")}>
+
+            {/* ADD NEW COMPANY */}
+
+            <button
+              onClick={() =>
+                move("new")
+              }
+            >
               <Plus />
-              <span>Add New Company</span>
+
+              <span>
+                Add New Company
+              </span>
             </button>
           </div>
         )}
       </div>
 
-      <nav aria-label="Company navigation" className="mainNav">
-        {companyNavigation.map(([id, label, Icon]) => {
-          const active =
-            !companyPage &&
-            (view === id ||
-              (id === "dashboard" && !view) ||
-              (id === "stores" &&
-                ["store", "add-store", "edit-store"].includes(view)));
-          return (
-            <button
-              key={id}
-              title={label}
-              aria-label={label}
-              aria-current={active ? "page" : undefined}
-              className={active ? "active" : ""}
-              disabled={!companyPath}
-              onClick={() => move(companyPath + "/" + id)}
-            >
-              {active ? <Icon /> : <ChartColumnIncreasing />}
-              <span>{label}</span>
-            </button>
-          );
-        })}
+      {/* ===============================================
+          MAIN SIDEBAR NAVIGATION
+      =============================================== */}
+
+      <nav
+        aria-label="Company navigation"
+        className="mainNav"
+      >
+        {companyNavigation.map(
+          ([id, label, Icon]) => {
+            const active =
+              !companyPage &&
+              (
+                view === id ||
+
+                (
+                  id === "dashboard" &&
+                  !view
+                ) ||
+
+                (
+                  id === "stores" &&
+                  [
+                    "store",
+                    "add-store",
+                    "edit-store",
+                  ].includes(view)
+                )
+              );
+
+            return (
+              <button
+                key={id}
+                title={label}
+                aria-label={label}
+                aria-current={
+                  active
+                    ? "page"
+                    : undefined
+                }
+                className={
+                  active
+                    ? "active"
+                    : ""
+                }
+                disabled={!companyPath}
+                onClick={() =>
+                  move(
+                    companyPath + "/" + id
+                  )
+                }
+              >
+                {/* MODULE SPECIFIC ICON */}
+
+                <Icon />
+
+                <span>
+                  {label}
+                </span>
+              </button>
+            );
+          }
+        )}
       </nav>
 
-      <nav className="bottom" aria-label="Account actions">
+      {/* ===============================================
+          BOTTOM NAVIGATION
+      =============================================== */}
+
+      <nav
+        className="bottom"
+        aria-label="Account actions"
+      >
+        {/* SYSTEM SETTINGS */}
+
         <button
           title="System Settings"
           aria-label="System Settings"
           onClick={onSettings}
         >
           <Settings />
-          <span>System Settings</span>
+
+          <span>
+            System Settings
+          </span>
         </button>
-        <button title="Log Out" aria-label="Log Out" onClick={onLogout}>
+
+        {/* LOGOUT */}
+
+        <button
+          title="Log Out"
+          aria-label="Log Out"
+          onClick={onLogout}
+        >
           <LogOut />
-          <span>Log Out</span>
+
+          <span>
+            Log Out
+          </span>
         </button>
       </nav>
     </aside>
