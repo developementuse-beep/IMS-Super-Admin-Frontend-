@@ -63,6 +63,13 @@ const display = (value: unknown): string =>
       ? "—"
       : String(value);
 
+// Shorten GRN numbers for display only.
+const shortGRN = (value: unknown): string =>
+  display(value).replace(
+    /^(GRN-\d{4}-[A-F0-9]{8})-.*$/i,
+    "$1",
+  );
+
 const rupees = (
   value: string | number | null | undefined,
 ) =>
@@ -1126,9 +1133,15 @@ export function RecordModal({
                 rows={[
                   [
                     "Number",
-                    display(
-                      data.grnNumber ?? data.rfqNumber,
-                    ),
+                    <span
+                      title={display(
+                        data.grnNumber ?? data.rfqNumber,
+                      )}
+                    >
+                      {shortGRN(
+                        data.grnNumber ?? data.rfqNumber,
+                      )}
+                    </span>,
                   ],
 
                   [
@@ -1710,7 +1723,9 @@ function Records({
                   "Action",
                 ]}
                 rows={data.grns.map((g) => [
-                  g.grnNumber,
+                  <span title={g.grnNumber}>
+                    {shortGRN(g.grnNumber)}
+                  </span>,
 
                   dateLabel(g.createdOn),
 
@@ -2281,7 +2296,7 @@ function Records({
                       key={g.id}
                       label={
                         "Download " +
-                        display(g.grnNumber)
+                        shortGRN(g.grnNumber)
                       }
                       run={() =>
                         invoiceDownload(
