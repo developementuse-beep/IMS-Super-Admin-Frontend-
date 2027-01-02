@@ -1134,9 +1134,7 @@ export function RecordModal({
                   [
                     "Number",
                     <span
-                      title={display(
-                        data.grnNumber ?? data.rfqNumber,
-                      )}
+                      key="document-number" title={display(data.grnNumber ?? data.rfqNumber)}
                     >
                       {shortGRN(
                         data.grnNumber ?? data.rfqNumber,
@@ -1723,7 +1721,7 @@ function Records({
                   "Action",
                 ]}
                 rows={data.grns.map((g) => [
-                  <span title={g.grnNumber}>
+                  <span key="grn-number" title={g.grnNumber}>
                     {shortGRN(g.grnNumber)}
                   </span>,
 

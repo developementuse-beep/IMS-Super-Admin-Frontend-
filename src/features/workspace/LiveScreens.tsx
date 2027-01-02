@@ -13,33 +13,41 @@ import LiveSales from "./LiveSales";
 export * from "./LiveScreensBase";
 
 // =====================================================
-// UPDATED STORE TAB MANAGEMENT
+// STORE TAB MANAGEMENT
 // =====================================================
 
-export function LiveStoreTab(props: {
+export function LiveStoreTab({
+  companyId,
+  branchId,
+  tab,
+}: {
   companyId: number;
   branchId: number;
   tab: string;
 }) {
+  // ===================================================
   // LIVE SALES API
+  // ===================================================
 
-  if (props.tab === "sales") {
+  if (tab === "sales") {
     return (
       <LiveSales
-        key={
-          props.companyId +
-          "/" +
-          props.branchId
-        }
-        companyId={props.companyId}
-        branchId={props.branchId}
+        key={companyId + "/" + branchId}
+        companyId={companyId}
+        branchId={branchId}
       />
     );
   }
 
+  // ===================================================
   // ALL OTHER EXISTING STORE TABS
+  // ===================================================
 
   return (
-    <ExistingStoreTab {...props} />
+    <ExistingStoreTab
+      companyId={companyId}
+      branchId={branchId}
+      tab={tab}
+    />
   );
 }
