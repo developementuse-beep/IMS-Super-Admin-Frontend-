@@ -38,6 +38,8 @@ import {
   convertPurchase,
   invoicePath,
   invoiceDownload,
+  downloadRFQ,
+  downloadGRN,
   purchaseExport,
 } from "@/services/screen.service";
 
@@ -223,6 +225,160 @@ export function Action({
 
       {error && (
         <small role="alert">{error}</small>
+      )}
+    </div>
+  );
+}
+
+// =====================================================
+// COMMON GRN DOWNLOAD DROPDOWN
+// =====================================================
+
+export function GrnDownloadMenu({
+  companyId,
+  branchId,
+  grnId,
+  grnNumber,
+  canDownloadInvoice,
+  invoiceFileName,
+}: {
+  companyId: number;
+  branchId: number;
+  grnId: string;
+  grnNumber: string;
+  canDownloadInvoice: boolean;
+  invoiceFileName?: string | null;
+}) {
+  const lock = useRef(false);
+
+  const [busy, setBusy] = useState(false);
+
+  const [error, setError] = useState("");
+
+  return (
+    <div
+      style={{
+        flexShrink: 0,
+        width: "max-content",
+      }}
+    >
+      <select
+        className="btn2"
+
+        aria-label={
+          "Download documents for " + grnNumber
+        }
+
+        value=""
+
+        disabled={busy}
+
+        style={{
+          width: "auto",
+          minWidth: 140,
+          maxWidth: "none",
+          minHeight: 40,
+          marginTop: 0,
+          display: "block",
+          padding: "8px 12px",
+          appearance: "auto",
+          cursor: busy ? "wait" : "pointer",
+          whiteSpace: "nowrap",
+        }}
+
+        onChange={async (e) => {
+
+          const choice = e.target.value;
+
+          if (lock.current) return;
+
+          if (
+            choice !== "invoice" &&
+            choice !== "grn"
+          ) return;
+
+          if (
+            choice === "invoice" &&
+            !canDownloadInvoice
+          ) return;
+
+          lock.current = true;
+
+          setBusy(true);
+
+          setError("");
+
+          try {
+
+            // DOWNLOAD ORIGINAL SUPPLIER INVOICE
+
+            if (choice === "invoice") {
+
+              await invoiceDownload(
+                grnId,
+                invoiceFileName || "invoice.pdf",
+              );
+
+            } else {
+
+              // DOWNLOAD DYNAMIC GRN PDF
+
+              await downloadGRN(
+                companyId,
+                branchId,
+                grnId,
+                grnNumber,
+              );
+
+            }
+
+          } catch (e) {
+
+            setError(
+              e instanceof Error
+                ? e.message
+                : "Download failed.",
+            );
+
+          } finally {
+
+            lock.current = false;
+
+            setBusy(false);
+
+          }
+        }}
+      >
+        <option value="" disabled>
+          {busy ? "Downloading..." : "Download"}
+        </option>
+
+        <option
+          value="invoice"
+          disabled={!canDownloadInvoice}
+        >
+          Download Invoice
+        </option>
+
+        <option value="grn">
+          Download GRN
+        </option>
+      </select>
+
+      {error && (
+        <small
+          role="alert"
+
+          style={{
+            display: "block",
+            maxWidth: 240,
+            whiteSpace: "normal",
+            color: "#b42318",
+            marginTop: 4,
+          }}
+        >
+          {error}
+        </small>
       )}
     </div>
   );
@@ -1624,6 +1780,19 @@ function Records({
                       Open
                     </button>
 
+                    <Action
+                      label="Download RFQ"
+
+                      run={() =>
+                        downloadRFQ(
+                          companyId,
+                          branchId,
+                          r.id,
+                          r.rfqNumber,
+                        )
+                      }
+                    />
+
                     {r.actions.canApprove && (
                       <button
                         className="primary"
@@ -1738,6 +1907,14 @@ function Records({
                   <div
                     className="row"
                     key={g.id}
+
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      flexWrap: "nowrap",
+                      width: "max-content",
+                      gap: 8,
+                    }}
                   >
                     <button
                       className="btn2"
@@ -1796,18 +1973,25 @@ function Records({
                       </button>
                     )}
 
-                    {g.actions.canDownload && (
-                      <Action
-                        label="Download Invoice"
-                        run={() =>
-                          invoiceDownload(
-                            g.id,
-                            g.invoiceFile?.fileName ||
-                              g.grnNumber + ".pdf",
-                          )
-                        }
-                      />
-                    )}
+                    <GrnDownloadMenu
+                      key={g.id}
+
+                      companyId={companyId}
+
+                      branchId={branchId}
+
+                      grnId={g.id}
+
+                      grnNumber={g.grnNumber}
+
+                      canDownloadInvoice={
+                        g.actions.canDownload === true
+                      }
+
+                      invoiceFileName={
+                        g.invoiceFile?.fileName
+                      }
+                    />
                   </div>,
                 ])}
               />

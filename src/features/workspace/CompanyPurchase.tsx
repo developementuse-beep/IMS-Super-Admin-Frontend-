@@ -24,9 +24,17 @@ import {
   SearchBox,
 } from "@/components/workspace/AdminKit";
 
+// =====================================================
+// COMMON GRN DOWNLOAD DROPDOWN
+// =====================================================
+
 import {
-  invoiceDownload,
-} from "@/services/screen.service";
+  GrnDownloadMenu,
+} from "./LiveScreensBase";
+
+// =====================================================
+// PURCHASE API SERVICES
+// =====================================================
 
 import {
   getCompanyPurchases,
@@ -216,12 +224,10 @@ function Pages({
               total,
             )
           : 0}
-
         –
-
         {Math.min(page * limit, total)}
-
-        {" "}of {total} records
+        {" of "}
+        {total} records
       </small>
 
       <div
@@ -254,7 +260,7 @@ function Pages({
 }
 
 // =====================================================
-// DOWNLOAD BUTTON
+// ASYNC DOWNLOAD / EXPORT BUTTON
 // =====================================================
 
 function AsyncButton({
@@ -278,11 +284,10 @@ function AsyncButton({
         className={
           primary ? "primary" : "btn2"
         }
-
         disabled={busy || disabled}
-
         onClick={async () => {
           setBusy(true);
+
           setError("");
 
           try {
@@ -296,9 +301,7 @@ function AsyncButton({
       >
         <Download size={16} />
 
-        {busy
-          ? "Downloading…"
-          : label}
+        {busy ? "Downloading…" : label}
       </button>
 
       {error && (
@@ -341,53 +344,50 @@ function InvoiceItems({
 
         "Value",
       ]}
+      rows={invoice.items.map((item, i) => [
+        i + 1,
 
-      rows={invoice.items.map(
-        (item, i) => [
-          i + 1,
+        item.category || "—",
 
-          item.category || "—",
+        item.itemName || "—",
 
-          item.itemName || "—",
+        [
+          item.productCode,
+          item.modelNo,
+        ]
+          .filter(Boolean)
+          .join(" / ") || "—",
 
-          [
-            item.productCode,
-            item.modelNo,
-          ]
-            .filter(Boolean)
-            .join(" / ") || "—",
+        item.hsnCode || "—",
 
-          item.hsnCode || "—",
+        item.quantity == null
+          ? "—"
+          : [
+              Number(
+                item.quantity,
+              ).toLocaleString("en-IN", {
+                maximumFractionDigits: 3,
+              }),
 
-          item.quantity == null
-            ? "—"
-            : [
-                Number(
-                  item.quantity,
-                ).toLocaleString("en-IN", {
-                  maximumFractionDigits: 3,
-                }),
+              item.uom,
+            ]
+              .filter(Boolean)
+              .join(" "),
 
-                item.uom,
-              ]
-                .filter(Boolean)
-                .join(" "),
+        ...(full
+          ? [
+              money(item.unitPrice),
 
-          ...(full
-            ? [
-                money(item.unitPrice),
+              item.gstPercent == null
+                ? "—"
+                : item.gstPercent + "%",
 
-                item.gstPercent == null
-                  ? "—"
-                  : item.gstPercent + "%",
+              shortNumber(item.grnNumber),
+            ]
+          : []),
 
-                shortNumber(item.grnNumber),
-              ]
-            : []),
-
-          money(item.value),
-        ],
-      )}
+        money(item.value),
+      ])}
     />
   );
 }
@@ -525,7 +525,6 @@ function InvoicePanel({
       });
 
     return () => controller.abort();
-
   }, [
     companyId,
     branchId,
@@ -551,7 +550,6 @@ function InvoicePanel({
   return (
     <div
       className="invoiceGrid"
-
       style={{
         padding: 8,
         display: "grid",
@@ -580,7 +578,6 @@ function InvoicePanel({
         {invoices.map((i) => (
           <button
             key={i.invoiceId}
-
             className={
               "btn2 " +
               (
@@ -589,7 +586,6 @@ function InvoicePanel({
                   : ""
               )
             }
-
             style={{
               width: "100%",
               display: "flex",
@@ -598,11 +594,9 @@ function InvoicePanel({
               gap: 8,
               marginTop: 8,
             }}
-
             aria-pressed={
               selectedId === i.invoiceId
             }
-
             onClick={() => {
               setSelected(i.invoiceId);
               setModal(false);
@@ -610,7 +604,6 @@ function InvoicePanel({
           >
             <span
               className="row"
-
               style={{
                 gap: 8,
                 overflowWrap: "anywhere",
@@ -642,12 +635,10 @@ function InvoicePanel({
         ) && (
           <button
             className="link"
-
             style={{
               marginTop: 12,
               color: "var(--blue)",
             }}
-
             onClick={() => {
               setAll(!all);
               setInvoicePage(1);
@@ -667,7 +658,6 @@ function InvoicePanel({
             .totalPages > 1 && (
             <Pages
               {...currentVendor.invoicePagination}
-
               change={(p) => {
                 setInvoicePage(p);
                 setSelected("");
@@ -702,7 +692,6 @@ function InvoicePanel({
 
             <div
               className="between"
-
               style={{
                 flexWrap: "wrap",
                 gap: 8,
@@ -711,7 +700,6 @@ function InvoicePanel({
             >
               <small>
                 Invoice Date:{" "}
-
                 {dateLabel(invoice.invoiceDate)}
 
                 {" · RFQ: "}
@@ -734,15 +722,12 @@ function InvoicePanel({
               </b>
             </div>
 
-            <InvoiceItems
-              invoice={invoice}
-            />
+            <InvoiceItems invoice={invoice} />
 
             {/* VIEW FULL PURCHASE DETAILS */}
 
             <div
               className="row end"
-
               style={{
                 justifyContent: "flex-end",
                 marginTop: 12,
@@ -750,16 +735,15 @@ function InvoicePanel({
             >
               <button
                 className="primary"
-
-                onClick={() =>
-                  setModal(true)
-                }
+                onClick={() => setModal(true)}
               >
                 View Full Purchase Details
               </button>
             </div>
 
-            {/* PURCHASE DETAILS MODAL */}
+            {/* ===========================================
+                PURCHASE DETAILS MODAL
+            =========================================== */}
 
             {modal && (
               <Modal
@@ -767,17 +751,13 @@ function InvoicePanel({
                   "Purchase Details: " +
                   invoice.invoiceNumber
                 }
-
-                close={() =>
-                  setModal(false)
-                }
+                close={() => setModal(false)}
               >
                 <GridTable
                   headers={[
                     "Field",
                     "Value",
                   ]}
-
                   rows={[
                     [
                       "Store",
@@ -796,7 +776,9 @@ function InvoicePanel({
 
                     [
                       "Invoice Date",
-                      dateLabel(invoice.invoiceDate),
+                      dateLabel(
+                        invoice.invoiceDate,
+                      ),
                     ],
 
                     [
@@ -809,7 +791,6 @@ function InvoicePanel({
 
                     [
                       "Taxable Amount",
-
                       money(
                         invoice.totalTaxableAmount,
                       ),
@@ -817,7 +798,6 @@ function InvoicePanel({
 
                     [
                       "GST Amount",
-
                       money(
                         invoice.totalGstAmount,
                       ),
@@ -825,7 +805,6 @@ function InvoicePanel({
 
                     [
                       "Total Purchase Value",
-
                       money(
                         invoice.totalPurchaseValue,
                       ),
@@ -833,10 +812,17 @@ function InvoicePanel({
                   ]}
                 />
 
+                {/* INVOICE ITEM DETAILS */}
+
                 <InvoiceItems
                   invoice={invoice}
                   full
                 />
+
+                {/* =======================================
+                    GRN & UPLOADED INVOICE
+                    UPDATED DOWNLOAD DROPDOWN
+                ======================================= */}
 
                 <h3>
                   GRN & Uploaded Invoice
@@ -848,34 +834,41 @@ function InvoicePanel({
                     "Invoice File",
                     "Action",
                   ]}
-
                   rows={invoice.grns.map(
                     (g) => [
+                      // GRN NUMBER
+
                       <span
                         key="grn"
                         title={g.grnNumber}
                       >
-                        {shortNumber(g.grnNumber)}
+                        {shortNumber(
+                          g.grnNumber,
+                        )}
                       </span>,
 
-                      g.invoiceFile?.fileName || "—",
+                      // ORIGINAL INVOICE FILE
 
-                      g.invoiceFile?.fileName ? (
-                        <AsyncButton
-                          key={g.id}
+                      g.invoiceFile?.fileName ||
+                        "—",
 
-                          label="Download Invoice"
+                      // COMMON DOWNLOAD DROPDOWN
 
-                          run={() =>
-                            invoiceDownload(
-                              g.id,
-                              g.invoiceFile!.fileName!,
-                            )
-                          }
-                        />
-                      ) : (
-                        "Not available"
-                      ),
+                      <GrnDownloadMenu
+                        key={g.id}
+                        companyId={companyId}
+                        branchId={branchId}
+                        grnId={g.id}
+                        grnNumber={g.grnNumber}
+                        canDownloadInvoice={
+                          Boolean(
+                            g.invoiceFile?.fileName,
+                          )
+                        }
+                        invoiceFileName={
+                          g.invoiceFile?.fileName
+                        }
+                      />,
                     ],
                   )}
                 />
@@ -951,14 +944,14 @@ function PurchaseScreen({
         .toUpperCase(),
   };
 
-  const filterKey =
-    JSON.stringify(activeFilters);
+  const filterKey = JSON.stringify(
+    activeFilters,
+  );
 
-  const [paging, setPaging] =
-    useState({
-      key: "",
-      page: 1,
-    });
+  const [paging, setPaging] = useState({
+    key: "",
+    page: 1,
+  });
 
   const page =
     paging.key === filterKey
@@ -1002,14 +995,15 @@ function PurchaseScreen({
 
   const summary = metadata?.summary;
 
-  const vendors =
-    data?.suppliers ?? [];
+  const vendors = data?.suppliers ?? [];
 
   const activeVendor =
     expanded === null
-      ? vendors[0]
-        ? vendorKey(vendors[0])
-        : ""
+      ? (
+          vendors[0]
+            ? vendorKey(vendors[0])
+            : ""
+        )
       : expanded;
 
   // ===================================================
@@ -1022,6 +1016,7 @@ function PurchaseScreen({
   ) => {
     setFilters((old) => ({
       ...old,
+
       [key]: value,
     }));
 
@@ -1060,8 +1055,7 @@ function PurchaseScreen({
           {
             label: "Total Suppliers",
 
-            value:
-              summary?.totalSuppliers,
+            value: summary?.totalSuppliers,
 
             Icon: Truck,
           },
@@ -1069,8 +1063,7 @@ function PurchaseScreen({
           {
             label: "Total Invoices",
 
-            value:
-              summary?.totalInvoices,
+            value: summary?.totalInvoices,
 
             Icon: Receipt,
           },
@@ -1078,70 +1071,59 @@ function PurchaseScreen({
           {
             label: "Purchase Return",
 
-            value:
-              summary?.purchaseReturns,
+            value: summary?.purchaseReturns,
 
             Icon: RotateCcw,
           },
-        ].map(
-          ({ label, value, Icon }) => (
-            <section
-              className="stat box"
-              key={label}
+        ].map(({ label, value, Icon }) => (
+          <section
+            className="stat box"
+            key={label}
+          >
+            <i>
+              <Icon />
+            </i>
+
+            <div
+              className="between"
+              style={{
+                alignItems: "flex-end",
+                gap: 8,
+                flexWrap: "wrap",
+              }}
             >
-              <i>
-                <Icon />
-              </i>
+              <div>
+                <small>{label}</small>
 
-              <div
-                className="between"
-
-                style={{
-                  alignItems: "flex-end",
-                  gap: 8,
-                  flexWrap: "wrap",
-                }}
-              >
-                <div>
-                  <small>
-                    {label}
-                  </small>
-
-                  <strong>
-                    {value?.toLocaleString(
-                      "en-IN",
-                    ) ?? "—"}
-                  </strong>
-                </div>
-
-                {label === "Purchase Return" && (
-                  <button
-                    className="btn2"
-
-                    disabled
-
-                    title="Purchase return history API is not available yet"
-                  >
-                    View Return
-                  </button>
-                )}
+                <strong>
+                  {value?.toLocaleString(
+                    "en-IN",
+                  ) ?? "—"}
+                </strong>
               </div>
-            </section>
-          ),
-        )}
+
+              {label === "Purchase Return" && (
+                <button
+                  className="btn2"
+                  disabled
+                  title="Purchase return history API is not available yet"
+                >
+                  View Return
+                </button>
+              )}
+            </div>
+          </section>
+        ))}
       </div>
 
       {/* ===============================================
           SEARCH AND FILTER
       =============================================== */}
 
-      <h2>
-        Vendor-wise Purchase History
-      </h2>
+      <h2>Vendor-wise Purchase History</h2>
 
       <div
         className="between"
-
         style={{
           gap: 12,
           flexWrap: "wrap",
@@ -1149,17 +1131,12 @@ function PurchaseScreen({
       >
         <SearchBox
           value={filters.search}
-
-          set={(v) =>
-            update("search", v)
-          }
-
+          set={(v) => update("search", v)}
           placeholder="Search by store code or store name"
         />
 
         <div
           className="row"
-
           style={{
             gap: 8,
             flexWrap: "wrap",
@@ -1167,9 +1144,7 @@ function PurchaseScreen({
         >
           <button
             className="btn2"
-
             aria-expanded={filterOpen}
-
             onClick={() =>
               setFilterOpen(!filterOpen)
             }
@@ -1181,9 +1156,7 @@ function PurchaseScreen({
 
           <button
             className="btn2"
-
             aria-expanded={dateOpen}
-
             onClick={() =>
               setDateOpen(!dateOpen)
             }
@@ -1195,14 +1168,11 @@ function PurchaseScreen({
 
           <AsyncButton
             label="Export"
-
             primary
-
             disabled={
               !data?.actions.canExport ||
               invalidDate
             }
-
             run={() =>
               exportCompanyPurchases(
                 companyId,
@@ -1220,7 +1190,6 @@ function PurchaseScreen({
       {filterOpen && (
         <div
           className="row box"
-
           style={{
             padding: 16,
             gap: 16,
@@ -1232,7 +1201,6 @@ function PurchaseScreen({
 
             <select
               value={filters.branchId}
-
               onChange={(e) =>
                 update(
                   "branchId",
@@ -1251,8 +1219,11 @@ function PurchaseScreen({
                     value={s.branchId}
                   >
                     {s.storeName}
+
                     {" ("}
+
                     {s.storeCode}
+
                     {")"}
                   </option>
                 ),
@@ -1265,23 +1236,19 @@ function PurchaseScreen({
 
             <input
               value={filters.supplierCode}
-
               maxLength={100}
-
               onChange={(e) =>
                 update(
                   "supplierCode",
                   e.target.value,
                 )
               }
-
               placeholder="All Suppliers"
             />
           </label>
 
           <button
             className="btn2"
-
             onClick={() => {
               setFilters(emptyFilters);
 
@@ -1305,7 +1272,6 @@ function PurchaseScreen({
       {dateOpen && (
         <div
           className="row box"
-
           style={{
             padding: 16,
             gap: 16,
@@ -1317,11 +1283,11 @@ function PurchaseScreen({
 
             <input
               type="date"
-
               value={filters.fromDate}
-
-              max={filters.toDate || undefined}
-
+              max={
+                filters.toDate ||
+                undefined
+              }
               onChange={(e) =>
                 update(
                   "fromDate",
@@ -1336,11 +1302,11 @@ function PurchaseScreen({
 
             <input
               type="date"
-
               value={filters.toDate}
-
-              min={filters.fromDate || undefined}
-
+              min={
+                filters.fromDate ||
+                undefined
+              }
               onChange={(e) =>
                 update(
                   "toDate",
@@ -1352,11 +1318,12 @@ function PurchaseScreen({
 
           <button
             className="btn2"
-
             onClick={() => {
               setFilters((f) => ({
                 ...f,
+
                 fromDate: "",
+
                 toDate: "",
               }));
 
@@ -1387,13 +1354,10 @@ function PurchaseScreen({
         </p>
       ) : result.error ? (
         <div role="alert">
-          {result.error}
-
-          {" "}
+          {result.error}{" "}
 
           <button
             className="btn2"
-
             onClick={() =>
               setVersion((v) => v + 1)
             }
@@ -1406,7 +1370,6 @@ function PurchaseScreen({
           <>
             <div
               className="tablewrap box history"
-
               style={{
                 width: "100%",
                 overflowX: "auto",
@@ -1437,132 +1400,143 @@ function PurchaseScreen({
 
                 <tbody>
                   {vendors.length ? (
-                    vendors.map((vendor, i) => {
-                      const key =
-                        vendorKey(vendor);
+                    vendors.map(
+                      (vendor, i) => {
+                        const key =
+                          vendorKey(vendor);
 
-                      const opened =
-                        activeVendor === key;
+                        const opened =
+                          activeVendor === key;
 
-                      return (
-                        <Fragment key={key}>
-                          <tr>
-                            {/* EXPAND BUTTON */}
+                        return (
+                          <Fragment key={key}>
+                            <tr>
+                              {/* EXPAND BUTTON */}
 
-                            <td>
-                              <button
-                                aria-label={
-                                  opened
-                                    ? "Collapse invoices"
-                                    : "Expand invoices"
-                                }
-
-                                aria-expanded={opened}
-
-                                onClick={() =>
-                                  setExpanded(
-                                    opened ? "" : key,
-                                  )
-                                }
-                              >
-                                {opened ? (
-                                  <ChevronDown
-                                    size={18}
-                                  />
-                                ) : (
-                                  <ChevronRight
-                                    size={18}
-                                  />
-                                )}
-                              </button>
-                            </td>
-
-                            {/* SERIAL NUMBER */}
-
-                            <td>
-                              {(
-                                data.pagination.page - 1
-                              ) *
-                                data.pagination.limit +
-                                i +
-                                1}
-                            </td>
-
-                            {/* STORE */}
-
-                            <td>
-                              {vendor.storeName}
-
-                              <br />
-
-                              <small>
-                                {vendor.storeCode}
-                              </small>
-                            </td>
-
-                            {/* SUPPLIER */}
-
-                            <td>
-                              {vendor.supplierName}
-
-                              <br />
-
-                              <small>
-                                {vendor.supplierCode}
-                              </small>
-                            </td>
-
-                            {/* TOTAL INVOICES */}
-
-                            <td>
-                              {vendor.totalInvoices}
-                            </td>
-
-                            {/* PURCHASE VALUE */}
-
-                            <td>
-                              {money(
-                                vendor.totalPurchaseValue,
-                              )}
-                            </td>
-
-                            {/* RECENT INVOICE DATE */}
-
-                            <td>
-                              {dateLabel(
-                                vendor.recentInvoiceDate,
-                              )}
-                            </td>
-                          </tr>
-
-                          {/* EXPANDED INVOICE DETAILS */}
-
-                          {opened && (
-                            <tr className="expanded">
-                              <td colSpan={7}>
-                                <InvoicePanel
-                                  key={
-                                    filterKey +
-                                    ":" +
-                                    version +
-                                    ":" +
-                                    key
+                              <td>
+                                <button
+                                  aria-label={
+                                    opened
+                                      ? "Collapse invoices"
+                                      : "Expand invoices"
                                   }
+                                  aria-expanded={
+                                    opened
+                                  }
+                                  onClick={() =>
+                                    setExpanded(
+                                      opened
+                                        ? ""
+                                        : key,
+                                    )
+                                  }
+                                >
+                                  {opened ? (
+                                    <ChevronDown
+                                      size={18}
+                                    />
+                                  ) : (
+                                    <ChevronRight
+                                      size={18}
+                                    />
+                                  )}
+                                </button>
+                              </td>
 
-                                  companyId={companyId}
+                              {/* SERIAL NUMBER */}
 
-                                  vendor={vendor}
+                              <td>
+                                {
+                                  (data.pagination.page -
+                                    1) *
+                                    data.pagination.limit +
+                                    i +
+                                    1
+                                }
+                              </td>
 
-                                  filters={activeFilters}
+                              {/* STORE */}
 
-                                  version={version}
-                                />
+                              <td>
+                                {vendor.storeName}
+
+                                <br />
+
+                                <small>
+                                  {vendor.storeCode}
+                                </small>
+                              </td>
+
+                              {/* SUPPLIER */}
+
+                              <td>
+                                {vendor.supplierName}
+
+                                <br />
+
+                                <small>
+                                  {vendor.supplierCode}
+                                </small>
+                              </td>
+
+                              {/* TOTAL INVOICES */}
+
+                              <td>
+                                {vendor.totalInvoices}
+                              </td>
+
+                              {/* PURCHASE VALUE */}
+
+                              <td>
+                                {money(
+                                  vendor.totalPurchaseValue,
+                                )}
+                              </td>
+
+                              {/* RECENT INVOICE DATE */}
+
+                              <td>
+                                {dateLabel(
+                                  vendor.recentInvoiceDate,
+                                )}
                               </td>
                             </tr>
-                          )}
-                        </Fragment>
-                      );
-                    })
+
+                            {/* ==========================
+                                EXPANDED INVOICE DETAILS
+                            ========================== */}
+
+                            {opened && (
+                              <tr className="expanded">
+                                <td colSpan={7}>
+                                  <InvoicePanel
+                                    key={
+                                      filterKey +
+                                      ":" +
+                                      version +
+                                      ":" +
+                                      key
+                                    }
+                                    companyId={
+                                      companyId
+                                    }
+                                    vendor={
+                                      vendor
+                                    }
+                                    filters={
+                                      activeFilters
+                                    }
+                                    version={
+                                      version
+                                    }
+                                  />
+                                </td>
+                              </tr>
+                            )}
+                          </Fragment>
+                        );
+                      },
+                    )
                   ) : (
                     <tr>
                       <td
@@ -1581,10 +1555,10 @@ function PurchaseScreen({
 
             <Pages
               {...data.pagination}
-
               change={(p) => {
                 setPaging({
                   key: filterKey,
+
                   page: p,
                 });
 

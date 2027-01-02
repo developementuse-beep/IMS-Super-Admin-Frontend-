@@ -6,7 +6,7 @@ import {
 } from "react";
 
 import { useRouter } from "next/navigation";
-
+import CompanyFinance from "./CompanyFinance";
 import {
   Check,
   Eye,
@@ -876,7 +876,27 @@ export default function LiveAdmin({
                       move={move}
                     />
 
-                  ) : view === "approvals" ? (
+                 ) : view === "finance" ||
+    view === "receivables" ||
+    view === "banks" ? (
+
+  // ===================================================
+  // COMPANY FINANCE MODULE
+  // ===================================================
+
+  <CompanyFinance
+    key={company.id + "/" + view}
+
+    companyId={Number(company.id)}
+
+    view={view}
+
+    query={search}
+
+    move={move}
+  />
+
+) : view === "approvals" ? (
 
                     /* =================================
                        CENTRAL APPROVALS

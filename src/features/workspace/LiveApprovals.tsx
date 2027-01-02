@@ -28,11 +28,12 @@ import {
 
 import {
   download,
-  invoiceDownload,
+  downloadRFQ,
 } from "@/services/screen.service";
 
 import {
   Action,
+  GrnDownloadMenu,
   DecisionModal,
   RecordModal,
 } from "./LiveScreens";
@@ -1688,57 +1689,68 @@ function ApprovalsScreen({
 
                     {/* PDF DOWNLOAD */}
 
-                    {r.canDownload &&
-                      (
-                        isSales(r) ? (
-                          <div
-                            style={{
-                              flexShrink: 0,
-                              width: "max-content",
-                              whiteSpace: "nowrap",
-                            }}
-                          >
-                            <Action
-                              label="Download PDF"
+                    {/* RFQ DOWNLOAD */}
 
-                              run={() =>
-                                download(
-                                  salesPath(
-                                    r,
-                                    "pdf",
-                                  ),
+                    {r.kind === "rfq" && (
+                      <Action
+                        label="Download RFQ"
 
-                                  r.number +
-                                    ".pdf",
-                                )
-                              }
-                            />
-                          </div>
-                        ) : (
-                          r.kind === "grn" && (
-                            <div
-                              style={{
-                                flexShrink: 0,
-                                width: "max-content",
-                                whiteSpace: "nowrap",
-                              }}
-                            >
-                              <Action
-                                label="Download Invoice"
-
-                                run={() =>
-                                  invoiceDownload(
-                                    r.id,
-
-                                    r.fileName ||
-                                      "invoice",
-                                  )
-                                }
-                              />
-                            </div>
+                        run={() =>
+                          downloadRFQ(
+                            companyId,
+                            r.branchId,
+                            r.id,
+                            r.number,
                           )
-                        )
-                      )}
+                        }
+                      />
+                    )}
+
+                    {/* GRN DOWNLOAD DROPDOWN */}
+
+                    {r.kind === "grn" && (
+                      <GrnDownloadMenu
+                        key={r.id}
+
+                        companyId={companyId}
+
+                        branchId={r.branchId}
+
+                        grnId={r.id}
+
+                        grnNumber={r.number}
+
+                        canDownloadInvoice={
+                          r.canDownload
+                        }
+
+                        invoiceFileName={
+                          r.fileName
+                        }
+                      />
+                    )}
+
+                    {/* PRESERVE SALES DOCUMENT DOWNLOAD */}
+
+                    {isSales(r) && r.canDownload && (
+                      <div
+                        style={{
+                          flexShrink: 0,
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        <Action
+                          label="Download PDF"
+
+                          run={() =>
+                            download(
+                              salesPath(r, "pdf"),
+                              r.number + ".pdf",
+                            )
+                          }
+                        />
+                      </div>
+                    )}
                   </div>,
                 ],
               )}

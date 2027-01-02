@@ -8,13 +8,15 @@ import {
   LayoutDashboard,
   Warehouse,
   UsersRound,
+  Truck,
+  Wallet,
+  Landmark,
+  Receipt,
   Package,
   FileText,
   ClipboardList,
-  ClipboardCheck,
   ShoppingCart,
   Banknote,
-  Truck,
   ChartNoAxesCombined,
   ChevronDown,
   Plus,
@@ -28,51 +30,25 @@ import type {
 } from "@/features/workspace/demoData";
 
 // =====================================================
-// COMPANY SIDEBAR NAVIGATION
+// COMPANY NAVIGATION
 // =====================================================
 
 export const companyNavigation = [
-  [
-    "dashboard",
-    "Dashboard",
-    LayoutDashboard,
-  ],
+  ["dashboard", "Dashboard", LayoutDashboard],
 
-  [
-    "stores",
-    "Store Overview",
-    Warehouse,
-  ],
+  ["stores", "Store Overview", Warehouse],
 
-  [
-    "employees",
-    "Employee Management",
-    UsersRound,
-  ],
+  ["employees", "Employee Management", UsersRound],
 
-  [
-    "purchase",
-    "Purchase",
-    ShoppingCart,
-  ],
+  ["purchase", "Purchase", ShoppingCart],
 
-  [
-    "sales",
-    "Sales",
-    ChartNoAxesCombined,
-  ],
+  ["sales", "Sales", ChartNoAxesCombined],
 
-  [
-    "approvals",
-    "Approvals",
-    ClipboardCheck,
-  ],
+  ["finance", "Finance", Wallet],
 
-  [
-    "suppliers",
-    "Suppliers",
-    Truck,
-  ],
+  ["approvals", "Approvals", ClipboardList],
+
+  ["suppliers", "Suppliers", Truck],
 ] as const;
 
 // =====================================================
@@ -107,9 +83,12 @@ export function CompanyLogo({
   return c.logo ? (
     <span
       className="companyLogo"
+
       style={{
-        backgroundImage: 'url("' + c.logo + '")',
+        backgroundImage:
+          'url("' + c.logo + '")',
       }}
+
       aria-hidden="true"
     />
   ) : (
@@ -119,7 +98,7 @@ export function CompanyLogo({
     >
       {c.name
         .split(" ")
-        .map((w) => w[0])
+        .map(w => w[0])
         .join("")
         .slice(0, 2)}
     </span>
@@ -127,37 +106,30 @@ export function CompanyLogo({
 }
 
 // =====================================================
-// SIDEBAR PROPS
+// PROPS
 // =====================================================
 
 type Props = {
   companies: Company[];
-
   company?: Company;
 
   view: string;
-
   companyPage: boolean;
 
   collapsed: boolean;
-
   mobile: boolean;
-
   menu: boolean;
 
   onToggle: () => void;
-
   onMenu: () => void;
-
   onSettings: () => void;
-
   onLogout: () => void;
 
   move: (path?: string) => void;
 };
 
 // =====================================================
-// SUPER ADMIN SIDEBAR
+// ADMIN SIDEBAR
 // =====================================================
 
 export default function AdminSidebar({
@@ -176,17 +148,22 @@ export default function AdminSidebar({
 }: Props) {
   const companyPath = company?.id;
 
-  const isCompact =
-    collapsed && !mobile;
+  const isCompact = collapsed && !mobile;
+
+  const financeActive =
+    !companyPage &&
+    [
+      "finance",
+      "receivables",
+      "banks",
+    ].includes(view);
 
   return (
     <aside
       className="side box adminSidebar"
       aria-label="Super Admin sidebar"
     >
-      {/* ===============================================
-          IMS LOGO AND SIDEBAR TOGGLE
-      =============================================== */}
+      {/* BRAND */}
 
       <div className="between">
         <button
@@ -198,44 +175,46 @@ export default function AdminSidebar({
 
         <button
           className="collapse"
+
           aria-label={
             isCompact
               ? "Expand sidebar"
               : "Collapse sidebar"
           }
+
           aria-expanded={!isCompact}
+
           title={
             isCompact
               ? "Expand sidebar"
               : "Collapse sidebar"
           }
+
           onClick={onToggle}
         >
           <PanelLeft />
         </button>
       </div>
 
-      {/* ===============================================
-          CURRENT COMPANY
-      =============================================== */}
+      {/* COMPANY SELECTOR */}
 
       <div className="switch">
-        <span>
-          Current Company
-        </span>
+        <span>Current Company</span>
 
         <button
           className="companyButton"
+
           aria-label="Switch company"
+
           aria-expanded={menu}
+
           aria-controls="admin-company-options"
+
           onClick={onMenu}
         >
-          {company ? (
-            <CompanyLogo c={company} />
-          ) : (
-            <Building2 />
-          )}
+          {company
+            ? <CompanyLogo c={company} />
+            : <Building2 />}
 
           <b>
             {company?.name || "Select Company"}
@@ -244,136 +223,209 @@ export default function AdminSidebar({
           <ChevronDown />
         </button>
 
-        {/* COMPANY DROPDOWN */}
-
         {menu && (
           <div
             className="sidebarOptions"
             id="admin-company-options"
           >
-            {companies.map((c) => (
+            {companies.map(c => (
               <button
                 key={c.id}
+
                 onClick={() =>
                   move(c.id + "/stores")
                 }
               >
                 <CompanyLogo c={c} />
 
-                <span>
-                  {c.name}
-                </span>
+                <span>{c.name}</span>
 
                 {c.id === companyPath && (
-                  <Check aria-label="Selected company" />
+                  <Check
+                    aria-label="Selected company"
+                  />
                 )}
               </button>
             ))}
 
-            {/* ALL COMPANIES */}
-
-            <button
-              onClick={() => move()}
-            >
+            <button onClick={() => move()}>
               <Building2 />
-
-              <span>
-                All Companies
-              </span>
+              <span>All Companies</span>
             </button>
 
-            {/* ADD NEW COMPANY */}
-
-            <button
-              onClick={() =>
-                move("new")
-              }
-            >
+            <button onClick={() => move("new")}>
               <Plus />
-
-              <span>
-                Add New Company
-              </span>
+              <span>Add New Company</span>
             </button>
           </div>
         )}
       </div>
 
-      {/* ===============================================
-          MAIN SIDEBAR NAVIGATION
-      =============================================== */}
+      {/* MAIN NAVIGATION */}
 
       <nav
         aria-label="Company navigation"
         className="mainNav"
       >
-        {companyNavigation.map(
-          ([id, label, Icon]) => {
-            const active =
-              !companyPage &&
+        {companyNavigation.map(([id, label, Icon]) => {
+          const active =
+            !companyPage &&
+            (
+              view === id ||
+
               (
-                view === id ||
+                id === "finance" &&
+                financeActive
+              ) ||
 
-                (
-                  id === "dashboard" &&
-                  !view
-                ) ||
+              (
+                id === "stores" &&
 
-                (
-                  id === "stores" &&
-                  [
-                    "store",
-                    "add-store",
-                    "edit-store",
-                  ].includes(view)
-                )
-              );
+                [
+                  "store",
+                  "add-store",
+                  "edit-store",
+                ].includes(view)
+              )
+            );
 
-            return (
+          return (
+            <div
+              key={id}
+
+              style={{
+                display: "grid",
+                gap: 4,
+              }}
+            >
               <button
-                key={id}
                 title={label}
+
                 aria-label={label}
+
                 aria-current={
-                  active
+                  active &&
+                  (id !== "finance" || view === "finance")
                     ? "page"
                     : undefined
                 }
-                className={
-                  active
-                    ? "active"
-                    : ""
-                }
+
+                className={active ? "active" : ""}
+
                 disabled={!companyPath}
+
                 onClick={() =>
-                  move(
-                    companyPath + "/" + id
-                  )
+                  move(companyPath + "/" + id)
                 }
               >
-                {/* MODULE SPECIFIC ICON */}
-
                 <Icon />
 
-                <span>
-                  {label}
-                </span>
+                <span>{label}</span>
               </button>
-            );
-          }
-        )}
+
+              {/* FINANCE SUBMENU */}
+
+              {id === "finance" &&
+                financeActive && (
+                  <div
+                    style={{
+                      display: "grid",
+                      gap: 4,
+
+                      marginLeft:
+                        isCompact ? 0 : 20,
+
+                      paddingLeft:
+                        isCompact ? 0 : 8,
+
+                      borderLeft:
+                        isCompact
+                          ? "none"
+                          : "1px solid var(--line)",
+                    }}
+                  >
+                    {/* RECEIVABLES */}
+
+                    <button
+                      className={
+                        view === "receivables"
+                          ? "active"
+                          : ""
+                      }
+
+                      title="Receivables"
+
+                      aria-label="Receivables"
+
+                      aria-current={
+                        view === "receivables"
+                          ? "page"
+                          : undefined
+                      }
+
+                      onClick={() =>
+                        move(
+                          companyPath + "/receivables"
+                        )
+                      }
+                    >
+                      <Receipt />
+
+                      <span>Receivables</span>
+                    </button>
+
+                    {/* PAYABLES */}
+
+                    <button
+                      disabled
+                      title="Payables API pending"
+                      aria-label="Payables API pending"
+                    >
+                      <Banknote />
+
+                      <span>Payables</span>
+                    </button>
+
+                    {/* ALL BANKS */}
+
+                    <button
+                      className={
+                        view === "banks"
+                          ? "active"
+                          : ""
+                      }
+
+                      title="All Banks"
+
+                      aria-label="All Banks"
+
+                      aria-current={
+                        view === "banks"
+                          ? "page"
+                          : undefined
+                      }
+
+                      onClick={() =>
+                        move(companyPath + "/banks")
+                      }
+                    >
+                      <Landmark />
+
+                      <span>All Banks</span>
+                    </button>
+                  </div>
+                )}
+            </div>
+          );
+        })}
       </nav>
 
-      {/* ===============================================
-          BOTTOM NAVIGATION
-      =============================================== */}
+      {/* BOTTOM NAVIGATION */}
 
       <nav
         className="bottom"
         aria-label="Account actions"
       >
-        {/* SYSTEM SETTINGS */}
-
         <button
           title="System Settings"
           aria-label="System Settings"
@@ -381,12 +433,8 @@ export default function AdminSidebar({
         >
           <Settings />
 
-          <span>
-            System Settings
-          </span>
+          <span>System Settings</span>
         </button>
-
-        {/* LOGOUT */}
 
         <button
           title="Log Out"
@@ -395,9 +443,7 @@ export default function AdminSidebar({
         >
           <LogOut />
 
-          <span>
-            Log Out
-          </span>
+          <span>Log Out</span>
         </button>
       </nav>
     </aside>
